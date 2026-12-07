@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14251d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stock Count">
+<link rel="apple-touch-icon" id="icon" href="">
+<title>Quick Stock Count</title>
+<style>
+:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--ink:#17231d;--muted:#64736a;--line:#dce5df;--bg:#f3f6f3;--card:#fff;--field:#fff;--fline:#cbd7cf;--green:#176b43;--green2:#e6f2eb;--gline:#c9e2d2;--glabel:#426451;--sec:#edf1ee;--danger:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e8f0ea;--muted:#9bb0a3;--line:#2a3a31;--bg:#0f1a14;--card:#16241c;--field:#0f1a14;--fline:#3a4d41;--green:#2e9a65;--green2:#1b3326;--gline:#2a4a38;--glabel:#9cc6ae;--sec:#22332a;--danger:#f2958f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:27px;margin:4px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 6px}
+input{width:100%;height:50px;border:1px solid var(--fline);border-radius:10px;padding:0 10px;font:inherit;background:var(--field);color:var(--ink);text-align:center;font-size:18px;min-width:0}
+input[type=text]{text-align:left;font-size:16px;padding:0 12px}
+input:focus{outline:3px solid var(--green);outline-offset:0}
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}
+.step{display:grid;grid-template-columns:50px 1fr 50px;gap:6px}
+.step button{min-height:50px;padding:0;font-size:24px;line-height:1}
+.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+.results{background:var(--green2);border:1px solid var(--gline);border-radius:13px;padding:15px}
+.biglabel{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--glabel)}
+.big{font-size:42px;font-weight:750;line-height:1.15;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--gline);font-size:15px}
+.row strong{font-variant-numeric:tabular-nums}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+button{border:0;border-radius:11px;min-height:48px;padding:10px 12px;font-family:inherit;font-weight:600;font-size:16px;cursor:pointer;color:var(--ink);background:var(--sec);border:1px solid var(--line);touch-action:manipulation}
+button:active{opacity:.7}
+.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.notice{font-size:12px;line-height:1.45;color:var(--muted);margin:12px 2px 0}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{flex:1;min-width:0}.item .n{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .d{font-size:12px;color:var(--muted)}
+.item button{min-height:36px;padding:4px 10px;font-size:13px;color:var(--danger)}
+.empty{color:var(--muted);font-size:14px}
+footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Quick Stock Count</h1>
+<div class="sub">Estimate cases and sellable units on a pallet.</div>
+
+<section class="card">
+<div class="field">
+<label for="product">Product name (optional)</label>
+<input id="product" type="text" placeholder="e.g. Cookies or curry sauce" autocomplete="off" autocapitalize="sentences">
+</div>
+</section>
+
+<section class="card">
+<h2>1. Pallet layout</h2>
+<div class="field"><label for="perLayer">Cases on a full layer</label>
+<div class="step"><button data-s="perLayer" data-d="-1">&minus;</button><input id="perLayer" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="perLayer" data-d="1">+</button></div></div>
+<div class="field"><label for="layers">Number of full layers</label>
+<div class="step"><button data-s="layers" data-d="-1">&minus;</button><input id="layers" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="layers" data-d="1">+</button></div>
+<div class="hint">Do not include a partial layer here.</div></div>
+<div class="field"><label for="partial">Cases on an extra partial layer</label>
+<div class="step"><button data-s="partial" data-d="-1">&minus;</button><input id="partial" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="partial" data-d="1">+</button></div></div>
+</section>
+
+<section class="card">
+<h2>2. Packaging</h2>
+<div class="field"><label for="packsPerCase">Sellable packs per case</label>
+<div class="step"><button data-s="packsPerCase" data-d="-1">&minus;</button><input id="packsPerCase" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="packsPerCase" data-d="1">+</button></div></div>
+<div class="field"><label for="itemsPerPack">Individual items per pack</label>
+<div class="step"><button data-s="itemsPerPack" data-d="-1">&minus;</button><input id="itemsPerPack" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="itemsPerPack" data-d="1">+</button></div>
+<div class="hint">A joined 2-pack of jars = 2.</div></div>
+</section>
+
+<section class="card">
+<h2>Estimated count</h2>
+<div class="results" aria-live="polite">
+<div class="biglabel">TOTAL OUTER CASES</div>
+<div class="big" id="caseTotal">&mdash;</div>
+<div class="row"><span>Sellable packs</span><strong id="packTotal">&mdash;</strong></div>
+<div class="row"><span>Individual items</span><strong id="itemTotal">&mdash;</strong></div>
+</div>
+<div class="actions">
+<button class="primary" id="add">Add to tally</button>
+<button id="copy">Copy count</button>
+</div>
+<p class="notice">Estimate only: assumes all full layers hold the same number of cases. Check unusual or mixed stacking before submitting an inventory count.</p>
+</section>
+
+<section class="card">
+<h2>Tally</h2>
+<div id="log"></div>
+<div class="row" id="tallyRow" style="display:none"><span>Total across entries</span><strong id="tallyTotal"></strong></div>
+<div class="actions">
+<button id="copyAll">Copy tally</button>
+<button id="clearAll">Clear tally</button>
+</div>
+</section>
+
+<button id="reset" style="width:100%">Reset pallet fields</button>
+<footer>Add to Home Screen from Safari to use it like an app. Your entries are saved on this device.</footer>
+</main>
+<script>
+const F=["perLayer","layers","partial","packsPerCase","itemsPerPack"];
+const DEF={perLayer:"",layers:"",partial:"0",packsPerCase:"1",itemsPerPack:"1"};
+const el=id=>document.getElementById(id);
+const num=id=>Number(el(id).value);
+const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString("en-US"):"\u2014";
+let log=[],armedClear=false;
+
+function save(){try{const s={product:el("product").value,log};F.forEach(f=>s[f]=el(f).value);localStorage.setItem("qsc1",JSON.stringify(s))}catch(e){}}
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem("qsc1")||"null")}catch(e){}
+ F.forEach(f=>el(f).value=s&&s[f]!==undefined?s[f]:DEF[f]);
+ if(!s){el("perLayer").value="";el("layers").value=""}
+ el("product").value=s&&s.product||"";log=s&&Array.isArray(s.log)?s.log:[]}
+
+function calc(){
+ const ok=F.every(f=>el(f).value.trim()!==""&&Number.isFinite(num(f))&&num(f)>=0)&&num("packsPerCase")>0&&num("itemsPerPack")>0;
+ if(!ok){["caseTotal","packTotal","itemTotal"].forEach(i=>el(i).textContent="\u2014");return null}
+ const cases=num("perLayer")*num("layers")+num("partial"),packs=cases*num("packsPerCase"),items=packs*num("itemsPerPack");
+ el("caseTotal").textContent=fmt(cases);el("packTotal").textContent=fmt(packs);el("itemTotal").textContent=fmt(items);
+ return{cases,packs,items};
+}
+function update(){calc();save()}
+
+function renderLog(){
+ const box=el("log");box.textContent="";
+ if(!log.length){const p=document.createElement("div");p.className="empty";p.textContent="No entries yet. Add a pallet to start a running total.";box.appendChild(p)}
+ log.forEach((e,i)=>{
+  const r=document.createElement("div");r.className="item";
+  const t=document.createElement("div");t.className="t";
+  const n=document.createElement("div");n.className="n";n.textContent=e.name;
+  const d=document.createElement("div");d.className="d";d.textContent=fmt(e.cases)+" cases \u00b7 "+fmt(e.packs)+" packs \u00b7 "+fmt(e.items)+" items";
+  t.append(n,d);
+  const b=document.createElement("button");b.textContent="Remove";b.onclick=()=>{log.splice(i,1);renderLog();save()};
+  r.append(t,b);box.appendChild(r);
+ });
+ const tot=log.reduce((a,e)=>({c:a.c+e.cases,p:a.p+e.packs,i:a.i+e.items}),{c:0,p:0,i:0});
+ el("tallyRow").style.display=log.length?"flex":"none";
+ el("tallyTotal").textContent=fmt(tot.c)+" cases \u00b7 "+fmt(tot.p)+" packs";
+ el("copyAll").disabled=el("clearAll").disabled=!log.length;
+ armedClear=false;el("clearAll").textContent="Clear tally";
+}
+
+async function copyText(text,btn,label){
+ try{await navigator.clipboard.writeText(text)}catch(e){
+  const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}
+ btn.textContent="Copied";setTimeout(()=>btn.textContent=label,1500);
+}
+
+document.querySelectorAll(".step button").forEach(b=>b.addEventListener("click",()=>{
+ const i=el(b.dataset.s),min=b.dataset.s==="packsPerCase"||b.dataset.s==="itemsPerPack"?1:0;
+ i.value=Math.max(min,(Number(i.value)||0)+Number(b.dataset.d));update();
+}));
+F.concat("product").forEach(id=>el(id).addEventListener("input",update));
+el("add").addEventListener("click",()=>{
+ const r=calc();if(!r){el("perLayer").focus();return}
+ log.push({name:el("product").value.trim()||"Product",...r});renderLog();save();
+ el("add").textContent="Added";setTimeout(()=>el("add").textContent="Add to tally",1200);
+});
+el("copy").addEventListener("click",()=>{
+ const r=calc();if(!r)return;
+ copyText((el("product").value.trim()||"Product")+"\nEstimated cases: "+fmt(r.cases)+"\nSellable packs: "+fmt(r.packs)+"\nIndividual items: "+fmt(r.items),el("copy"),"Copy count");
+});
+el("copyAll").addEventListener("click",()=>{
+ copyText(log.map(e=>e.name+": "+fmt(e.cases)+" cases, "+fmt(e.packs)+" packs, "+fmt(e.items)+" items").join("\n"),el("copyAll"),"Copy tally");
+});
+el("clearAll").addEventListener("click",()=>{
+ if(!armedClear){armedClear=true;el("clearAll").textContent="Tap again to confirm";return}
+ log=[];renderLog();save();
+});
+el("reset").addEventListener("click",()=>{
+ F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("perLayer").focus();
+});
+
+// Home screen icon drawn at runtime
+try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");
+ x.fillStyle="#176b43";x.fillRect(0,0,180,180);x.fillStyle="#fff";
+ [[40,95],[95,95],[40,40],[95,40]].forEach(p=>x.fillRect(p[0],p[1],45,45));
+ el("icon").href=c.toDataURL("image/png")}catch(e){}
+
+load();renderLog();calc();
+</script>
+</body>
+</html>
