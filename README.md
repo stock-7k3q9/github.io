@@ -7,7 +7,7 @@ Two small, single-page web apps built to speed up repetitive stock counting and 
 | Quick Stock Count | the main page | `index.html` |
 | Audit Check | `/audit_check.html` | `audit_check.html` |
 
-They are separate apps. Each keeps its own saved data and settings.
+They are separate apps. Each keeps its own saved data and settings. A switch bar at the top of each page moves between them, so only one home-screen icon is needed.
 
 ---
 

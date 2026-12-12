@@ -83,11 +83,15 @@ button:active{opacity:.7}button:disabled{opacity:.4}
 .diff{font-size:24px;font-weight:750;margin:12px 0 4px;font-variant-numeric:tabular-nums}
 .chance{font-size:16px;font-weight:650}
 details summary{font-size:13px;color:var(--muted);cursor:pointer;margin-top:14px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sec);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:12px}
+.nav a{display:block;text-align:center;padding:11px 8px;border-radius:10px;font-weight:650;font-size:15px;color:var(--ink);text-decoration:none;-webkit-touch-callout:none}
+.nav a.cur{background:var(--green);color:#fff}
 footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 </style>
 </head>
 <body>
 <main>
+<nav class="nav" aria-label="Switch tool"><a href="./">Count</a><a href="audit_check.html" class="cur" aria-current="page">Audit</a></nav>
 <div class="top">
 <div><h1>Audit Check</h1><div class="sub">Count what is there, see how far off the system is.</div></div>
 <button class="gear" id="gear" aria-label="Options" aria-expanded="false">&#9680;</button>

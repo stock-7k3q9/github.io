@@ -65,11 +65,15 @@ button:disabled{opacity:.4}
 .empty{color:var(--muted);font-size:14px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:0 auto;background:#17231d;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:5}
 .toast button{min-height:38px;background:#2e9a65;color:#fff;border:0}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sec);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:12px}
+.nav a{display:block;text-align:center;padding:11px 8px;border-radius:10px;font-weight:650;font-size:15px;color:var(--ink);text-decoration:none;-webkit-touch-callout:none}
+.nav a.cur{background:var(--green);color:#fff}
 footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 </style>
 </head>
 <body>
 <main>
+<nav class="nav" aria-label="Switch tool"><a href="./" class="cur" aria-current="page">Count</a><a href="audit_check.html">Audit</a></nav>
 <div class="top">
 <div><h1>Quick Stock Count</h1>
 <div class="sub">Estimate cases and sellable units on a pallet.</div></div>
