@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f6f3" id="tc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Audit Check">
+<link rel="apple-touch-icon" id="icon" href="">
+<title>Audit Check</title>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--ink:#17231d;--muted:#64736a;--line:#dce5df;--bg:#f3f6f3;--card:#fff;--field:#fff;--fline:#cbd7cf;--sec:#edf1ee;--danger:#b3261e;--green:#176b43;--warn:#a65e00}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e8f0ea;--muted:#9bb0a3;--line:#2a3a31;--bg:#0f1a14;--card:#16241c;--field:#0f1a14;--fline:#3a4d41;--sec:#22332a;--danger:#f2958f;--warn:#e0a03a}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--ink:#e8f0ea;--muted:#9bb0a3;--line:#2a3a31;--bg:#0f1a14;--card:#16241c;--field:#0f1a14;--fline:#3a4d41;--sec:#22332a;--danger:#f2958f;--warn:#e0a03a;--green:#2e9a65}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h1{font-size:26px;margin:4px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.gear{min-height:34px;width:34px;padding:0;border-radius:50%;font-size:17px;line-height:1;opacity:.55;background:transparent;border:1px solid var(--line);color:var(--muted);margin-top:6px;flex:none}
+.gear[aria-expanded="true"]{opacity:1}
+.opts{display:none}.opts.open{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 6px}
+input{width:100%;height:50px;border:1px solid var(--fline);border-radius:10px;padding:0 10px;font:inherit;font-size:18px;text-align:center;background:var(--field);color:var(--ink);min-width:0}
+input.txt{text-align:left;font-size:16px;padding:0 12px}
+input:focus{outline:3px solid var(--green)}
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}
+.step{display:grid;grid-template-columns:50px 1fr 50px;gap:6px}
+.step button{min-height:50px;padding:0;font-size:24px;line-height:1}
+.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+button{border-radius:11px;min-height:48px;padding:8px 12px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink);background:var(--sec);border:1px solid var(--line);touch-action:manipulation}
+button:active{opacity:.7}button:disabled{opacity:.4}
+.on{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3 button{min-height:42px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pal{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;background:var(--bg)}
+.pal .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.pal .pt{font-weight:700;font-size:15px}
+.pal .ps{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;flex:1;text-align:right}
+.pal .rm{min-height:34px;padding:2px 10px;font-size:13px;color:var(--danger)}
+.addp{width:100%;border-style:dashed}
+.res{border-radius:13px;padding:15px;border:1px solid var(--line);background:var(--sec)}
+.res.match,.res.close,.res.deep{border-width:2px}
+.res.match{border-color:var(--green)}.res.close{border-color:var(--warn)}.res.deep{border-color:var(--danger)}
+.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:20px;padding:4px 12px;color:#fff}
+.b-match{background:var(--green)}.b-close{background:var(--warn)}.b-deep{background:var(--danger)}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-top:12px}
+.lbl:first-child{margin-top:0}
+.big{font-size:38px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums}
+.mid{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.why{font-size:15px;line-height:1.45;margin:12px 0 4px}
+.math{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.55;margin-top:10px;white-space:pre-line}
+.empty{color:var(--muted);font-size:14px;padding:6px 2px}
+.actions{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.seg button{min-height:40px;font-size:14px}
+.sw{display:flex;gap:12px;margin-bottom:14px}
+.sw button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid transparent}
+.sw button.on{outline:2px solid var(--ink);outline-offset:2px}
+.sumline{font-size:14px;color:var(--muted);margin:0 0 10px}
+.hi{border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card)}
+.hi.match{border-left-color:var(--green)}.hi.close{border-left-color:var(--warn)}.hi.deep{border-left-color:var(--danger)}
+.hi .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hi .n{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi .d{font-size:14px;margin-top:5px;font-variant-numeric:tabular-nums}
+.hi .m{font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.hi .x{min-height:32px;padding:2px 10px;font-size:13px;color:var(--danger);margin-top:8px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:0 auto;background:#17231d;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+.toast button{min-height:38px;background:#2e9a65;color:#fff;border:0}
+.verdict{font-size:30px;font-weight:800;line-height:1.1}
+.res.match .verdict{color:var(--green)}.res.close .verdict{color:var(--warn)}.res.deep .verdict{color:var(--danger)}
+.adv{font-size:15px;margin:6px 0 14px;line-height:1.4}
+.line{font-size:17px;font-variant-numeric:tabular-nums;margin:2px 0}
+.diff{font-size:24px;font-weight:750;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.chance{font-size:16px;font-weight:650}
+details summary{font-size:13px;color:var(--muted);cursor:pointer;margin-top:14px}
+footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<div><h1>Audit Check</h1><div class="sub">Count what is there, see how far off the system is.</div></div>
+<button class="gear" id="gear" aria-label="Options" aria-expanded="false">&#9680;</button>
+</div>
+
+<section class="card opts" id="opts">
+<label>Appearance</label>
+<div class="seg" id="themeSeg"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+<label>Colour</label>
+<div class="sw" id="sw"></div>
+<label>Count again only if off by more than BOTH</label>
+<div class="grid2">
+<div><input id="tp" type="number" min="0" step="0.5" inputmode="decimal"><div class="hint">% off</div></div>
+<div><input id="tl" type="number" min="0" step="0.5" inputmode="decimal"><div class="hint">layers off, per pallet</div></div>
+</div>
+<div class="field" style="margin-top:12px"><label for="tw">Layer wobble (cases)</label>
+<input id="tw" type="number" min="0" step="0.5" inputmode="decimal">
+<div class="hint">How many cases each layer could be off by when you cannot see inside the pallet. Usually 1.</div></div>
+</section>
+
+<section class="card">
+<div class="field"><label for="sys">What the system says (total for this item)</label>
+<input id="sys" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*" placeholder="Quantity">
+<div class="seg3" id="unitSeg" style="margin-top:8px"><button data-u="cases">Cases</button><button data-u="packs">Packs</button><button data-u="items">Items</button></div></div>
+<div class="field"><label for="lab">Label (optional)</label>
+<input id="lab" class="txt" type="text" placeholder="Product name or item number" autocomplete="off"></div>
+<div class="field" id="fppc"><label for="ppc">Packs per case</label>
+<div class="step"><button data-s="ppc" data-d="-1">&minus;</button><input id="ppc" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="ppc" data-d="1">+</button></div></div>
+<div class="field" id="fipp"><label for="ipp">Items per pack</label>
+<div class="step"><button data-s="ipp" data-d="-1">&minus;</button><input id="ipp" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="ipp" data-d="1">+</button></div></div>
+</section>
+
+<section class="card">
+<h2>What you count</h2>
+<div id="pals"></div>
+<button class="addp" id="addp">+ Add another pallet</button>
+<div class="hint">Use one block per pallet or location holding this item. They are added together and compared with the system total.</div>
+</section>
+
+<section class="card">
+<h2>Result</h2>
+<div id="res" aria-live="polite"></div>
+<div class="actions"><button class="primary" id="next">Next item</button><button id="copy">Copy</button></div>
+<button id="skip" style="width:100%;margin-top:10px">Clear without saving</button>
+</section>
+
+<section class="card">
+<h2>Saved items</h2>
+<div class="sumline" id="hsum"></div>
+<div id="hist"></div>
+<div class="actions" style="grid-template-columns:1fr 1fr"><button id="hcopy">Copy all</button><button id="hclear">Clear history</button></div>
+<div class="hint">Copy all pastes into a spreadsheet, one item per row.</div>
+</section>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Undo</button></div>
+<footer>Audit check test v7. Estimate only: you cannot see inside the pallet.</footer>
+</main>
+<script>
+const ACC={green:[150,45],blue:[215,60],purple:[268,42],amber:[30,65],slate:[210,14]};
+const el=id=>document.getElementById(id);
+const mq=window.matchMedia("(prefers-color-scheme: dark)");
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const sgn=n=>(n>0?"+":n<0?"\u2212":"")+fmt(Math.abs(n));
+const spct=p=>p===null?"n/a":(p>0?"+":p<0?"\u2212":"")+Math.abs(p).toFixed(1)+"%";
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const VLB={match:"Matches",close:"Probably fine",deep:"Count again"};
+let unit="cases",tp=5,tl=1,tw=1,theme="auto",accent="green",last=null,hist=[],cur=null,snap=null,tt=0,confirmClear=false,pallets=[],subs=[];
+
+function save(){try{localStorage.setItem("auc1",JSON.stringify({unit,tp,tl,tw,theme,accent,hist}))}catch(e){}}
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem("auc1")||"null")}catch(e){}
+ if(s){if(["cases","packs","items"].includes(s.unit))unit=s.unit;if(Number.isFinite(s.tp))tp=s.tp;if(Number.isFinite(s.tl))tl=s.tl;if(Number.isFinite(s.tw))tw=s.tw;if(Array.isArray(s.hist))hist=s.hist;
+  if(["auto","light","dark"].includes(s.theme))theme=s.theme;if(ACC[s.accent])accent=s.accent}
+ el("tp").value=tp;el("tl").value=tl;el("tw").value=tw;clearFields();
+}
+function applyTheme(){
+ const dark=theme==="dark"||(theme==="auto"&&mq.matches),r=document.documentElement,[h,sa]=ACC[accent];
+ const P=dark
+  ?{bg:[sa*.6,8],card:[sa*.55,13],field:[sa*.6,9],line:[sa*.5,24],fline:[sa*.5,33],sec:[sa*.55,19],ink:[sa*.3,93],muted:[sa*.3,68],green:[Math.min(sa+15,80),52],danger:[85,72],warn:[70,58]}
+  :{bg:[sa*.55,94],card:[0,100],field:[0,100],line:[sa*.45,86],fline:[sa*.4,76],sec:[sa*.5,91],ink:[sa*.5,11],muted:[sa*.25,38],green:[Math.min(sa+15,80),32],danger:[75,40],warn:[90,34]};
+ const HUE={danger:5,warn:35};
+ Object.entries(P).forEach(([k,[s,l]])=>r.style.setProperty("--"+k,"hsl("+(HUE[k]??h)+" "+Math.round(s)+"% "+l+"%)"));
+ r.dataset.theme=dark?"dark":"light";r.style.colorScheme=dark?"dark":"light";
+ el("tc").content=getComputedStyle(r).getPropertyValue("--bg").trim()||(dark?"#0f1a14":"#f3f6f3");
+ document.querySelectorAll("#themeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.t===theme));
+ document.querySelectorAll("#sw button").forEach(b=>{const [hh,ss]=ACC[b.dataset.a];b.style.background="hsl("+hh+" "+Math.min(ss+15,80)+"% "+(dark?52:34)+"%)";b.classList.toggle("on",b.dataset.a===accent)});
+}
+if(mq.addEventListener)mq.addEventListener("change",applyTheme);
+Object.keys(ACC).forEach(k=>{const b=document.createElement("button");b.dataset.a=k;b.setAttribute("aria-label",k);b.onclick=()=>{accent=k;applyTheme();save()};el("sw").appendChild(b)});
+document.querySelectorAll("#themeSeg button").forEach(b=>b.onclick=()=>{theme=b.dataset.t;applyTheme();save()});
+el("gear").onclick=()=>{const o=el("opts").classList.toggle("open");el("gear").setAttribute("aria-expanded",o)};
+
+function showFields(){el("fppc").style.display=unit==="cases"?"none":"";el("fipp").style.display=unit==="items"?"":"none";
+ document.querySelectorAll("#unitSeg button").forEach(b=>b.classList.toggle("on",b.dataset.u===unit))}
+
+// pallet blocks
+function stepField(label,p,key){
+ const f=document.createElement("div");f.className="field";
+ const l=document.createElement("label");l.textContent=label;
+ const w=document.createElement("div");w.className="step";
+ const i=document.createElement("input");i.type="number";i.min="0";i.step="1";i.inputMode="numeric";i.pattern="[0-9]*";i.value=p[key];
+ i.oninput=()=>{p[key]=i.value;render()};
+ const mk=(t,d)=>{const b=document.createElement("button");b.innerHTML=t;b.onclick=()=>{const v=Math.max(0,(Number(i.value)||0)+d);i.value=v;p[key]=String(v);render()};return b};
+ w.append(mk("&minus;",-1),i,mk("+",1));f.append(l,w);return f;
+}
+function buildPallets(){
+ const box=el("pals");box.textContent="";subs=[];
+ pallets.forEach((p,i)=>{
+  const c=document.createElement("div");c.className="pal";
+  const h=document.createElement("div");h.className="ph";
+  const t=document.createElement("div");t.className="pt";t.textContent="Pallet "+(i+1);
+  const s=document.createElement("div");s.className="ps";subs[i]=s;
+  h.append(t,s);
+  if(pallets.length>1){const r=document.createElement("button");r.className="rm";r.textContent="Remove";r.onclick=()=>{pallets.splice(i,1);buildPallets();render()};h.appendChild(r)}
+  c.append(h,stepField("Cases on a full layer",p,"pl"),stepField("Number of full layers",p,"ly"),stepField("Cases on a partial layer",p,"pa"));
+  box.appendChild(c);
+ });
+}
+const newPallet=prev=>({pl:prev?prev.pl:"",ly:"",pa:"0"});
+el("addp").onclick=()=>{pallets.push(newPallet(pallets[pallets.length-1]));buildPallets();render();
+ const ins=document.querySelectorAll(".pal");const last=ins[ins.length-1];last.scrollIntoView({behavior:"smooth",block:"center"})};
+function clearFields(){["sys","lab"].forEach(id=>el(id).value="");el("ppc").value="1";el("ipp").value="1";pallets=[newPallet()];showFields();buildPallets();render()}
+
+function render(){
+ const n=id=>el(id).value.trim()===""?null:Number(el(id).value);
+ const sys=n("sys"),ppc=n("ppc")??1,ipp=n("ipp")??1;
+ const box=el("res");box.textContent="";last=null;cur=null;el("copy").disabled=true;el("next").textContent="Next item";
+ let allOk=true,sumCases=0,sumLayer=0,sumLy=0;
+ const m=unit==="cases"?1:unit==="packs"?ppc:ppc*ipp;
+ const pc=pallets.map((p,i)=>{
+  const pl=p.pl===""?null:Number(p.pl),ly=p.ly===""?null:Number(p.ly),pa=p.pa===""?0:Number(p.pa);
+  const ok=[pl,ly,pa].every(x=>x!==null&&Number.isFinite(x)&&x>=0);
+  if(subs[i])subs[i].textContent=ok?pl+" \u00d7 "+ly+(pa?" + "+pa:"")+" = "+fmt(pl*ly+pa)+" cases":"";
+  if(!ok){allOk=false;return null}
+  sumCases+=pl*ly+pa;sumLayer+=pl*m;sumLy+=ly;return{pl,ly,pa,cases:pl*ly+pa};
+ });
+ const ok=allOk&&sys!==null&&Number.isFinite(sys)&&sys>=0&&ppc>=1&&ipp>=1;
+ if(!ok){const d=document.createElement("div");d.className="empty";d.textContent="Enter the system number and your count to see the result.";box.appendChild(d);return}
+ const np=pc.length,est=sumCases*m,diff=est-sys,avgLayer=sumLayer/np;
+ const pct=sys>0?diff/sys*100:null,lo=avgLayer>0?diff/avgLayer:null;
+ const allow=tl*np;
+ const wob=tw*sumLy*m;
+ const inPct=pct!==null&&Math.abs(pct)<=tp,inLay=lo!==null&&Math.abs(lo)<=allow,inWob=Math.abs(diff)<=wob;
+ let v="deep";if(diff===0)v="match";else if(inPct||inLay||inWob)v="close";
+ const U=unit,across=np>1?" across "+np+" pallets":"";
+ const NAMES={match:"Matches",close:"Probably fine",deep:"Count again"};
+ const ADV={match:"The count matches the system.",close:"Close enough to the system. No need to recount.",deep:"Too far off to be a guess. Recount, or check for a problem."};
+ const chance=inWob?"High":v==="close"?"Medium":"Low";
+ const line=pc.map((p,i)=>(np>1?"Pallet "+(i+1)+": ":"")+p.pl+" \u00d7 "+p.ly+(p.pa?" + "+p.pa:"")+" = "+fmt(p.cases)+" cases");
+ const tot=(np>1?"Total: "+pc.map(p=>fmt(p.cases)).join(" + ")+" = "+fmt(sumCases)+" cases":"")+(m!==1?(np>1?"\n":"")+fmt(sumCases)+" cases \u00d7 "+m+" = "+fmt(est)+" "+U:"");
+ const mt=[...line,tot,
+  pct!==null?"("+fmt(est)+" \u2212 "+fmt(sys)+") \u00f7 "+fmt(sys)+" = "+spct(pct):"System is 0, so % is not defined",
+  lo!==null&&diff!==0?"One layer averages "+fmt(avgLayer)+" "+U+" \u00b7 "+fmt(Math.abs(diff))+" \u00f7 "+fmt(avgLayer)+" = "+Math.abs(lo).toFixed(1)+" layers (allowed up to "+allow+")":"",
+  diff!==0?"Wobble: "+tw+" \u00d7 "+sumLy+" layer"+(sumLy===1?"":"s")+(m!==1?" \u00d7 "+m:"")+" = \u00b1"+fmt(wob)+" "+U:""].filter(Boolean);
+ const wrap=document.createElement("div");wrap.className="res "+v;
+ const add=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;wrap.appendChild(d);return d};
+ add("verdict",NAMES[v]);
+ add("adv",ADV[v]);
+ add("line","System says "+fmt(sys)+" "+U);
+ add("line","You counted "+fmt(est)+" "+U+(np>1?" ("+np+" pallets)":""));
+ if(diff!==0){
+  add("diff",(diff<0?"Short by ":"Over by ")+fmt(Math.abs(diff))+" "+U+(pct!==null?" ("+Math.abs(pct).toFixed(1)+"%)":""));
+  add("chance","Chance it\u2019s just estimating error: "+chance);
+ }
+ const det=document.createElement("details");
+ const sm=document.createElement("summary");sm.textContent="Show the maths";
+ const mm=document.createElement("div");mm.className="math";mm.textContent=mt.join("\n");
+ det.append(sm,mm);wrap.appendChild(det);
+ box.appendChild(wrap);
+ last="System "+fmt(sys)+" "+U+" \u00b7 Found "+fmt(est)+" "+U+" \u00b7 Difference "+(diff===0?"none":sgn(diff)+" ("+spct(pct)+")")+" \u00b7 "+VLB[v]+"\n"+mt.join("\n");
+ el("copy").disabled=false;
+ cur={sys,est,diff,pct,lo,v,u:U,np,math:(np>1?pc.map(p=>fmt(p.cases)).join(" + ")+" = "+fmt(sumCases)+" cases":line[0])+(m!==1?" \u00d7 "+m:"")};
+ el("next").textContent="Save & next";
+}
+
+document.querySelectorAll("#fppc .step button,#fipp .step button").forEach(b=>b.onclick=()=>{
+ const i=el(b.dataset.s);i.value=Math.max(1,(Number(i.value)||0)+Number(b.dataset.d));render()});
+["sys","ppc","ipp"].forEach(id=>el(id).addEventListener("input",render));
+document.querySelectorAll("#unitSeg button").forEach(b=>b.onclick=()=>{unit=b.dataset.u;showFields();render();save()});
+el("tp").oninput=()=>{const v=Number(el("tp").value);if(el("tp").value!==""&&v>=0){tp=v;render();save()}};
+el("tw").oninput=()=>{const v=Number(el("tw").value);if(el("tw").value!==""&&v>=0){tw=v;render();save()}};
+el("tl").oninput=()=>{const v=Number(el("tl").value);if(el("tl").value!==""&&v>=0){tl=v;render();save()}};
+function goNext(){clearFields();el("sys").focus();window.scrollTo({top:0,behavior:"smooth"})}
+el("next").onclick=()=>{if(cur){hist.unshift({id:Date.now(),t:Date.now(),label:el("lab").value.trim(),...cur});if(hist.length>200)hist.length=200;renderHist();save()}goNext()};
+el("skip").onclick=goNext;
+async function copyText(t,btn,label){
+ try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}
+ btn.textContent="Copied";setTimeout(()=>btn.textContent=label,1500);
+}
+el("copy").onclick=()=>{if(last)copyText(last,el("copy"),"Copy")};
+
+function toast(msg,fn){snap=fn;el("tmsg").textContent=msg;el("toast").style.display="flex";clearTimeout(tt);tt=setTimeout(()=>{el("toast").style.display="none";snap=null},6000)}
+el("undo").onclick=()=>{if(snap)snap();snap=null;el("toast").style.display="none"};
+function renderHist(){
+ const box=el("hist");box.textContent="";
+ const n=hist.length,deep=hist.filter(h=>h.v==="deep").length;
+ el("hsum").textContent=n?n+" saved \u00b7 "+(n-deep)+" fine \u00b7 "+deep+" to recount":"Items you save show up here.";
+ el("hcopy").disabled=el("hclear").disabled=!n;
+ hist.forEach((h,i)=>{
+  const c=document.createElement("div");c.className="hi "+h.v;
+  const t=document.createElement("div");t.className="h";
+  const nm=document.createElement("div");nm.className="n";nm.textContent=h.label||"Item "+(n-i);
+  const bg=document.createElement("span");bg.className="badge b-"+h.v;bg.textContent=VLB[h.v];bg.style.fontSize="12px";
+  t.append(nm,bg);
+  const d=document.createElement("div");d.className="d";d.textContent="System "+fmt(h.sys)+" \u00b7 Found "+fmt(h.est)+" \u00b7 "+(h.diff===0?"no difference":sgn(h.diff)+" ("+spct(h.pct)+")")+" \u00b7 "+h.u;
+  const m=document.createElement("div");m.className="m";m.textContent=(h.np>1?h.np+" pallets \u00b7 ":"")+h.math+" \u00b7 "+new Date(h.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  const x=document.createElement("button");x.className="x";x.textContent="Delete";
+  x.onclick=()=>{const k=hist.indexOf(h);hist.splice(k,1);renderHist();save();toast("Deleted",()=>{hist.splice(k,0,h);renderHist();save()})};
+  c.append(t,d,m,x);box.appendChild(c);
+ });
+ confirmClear=false;el("hclear").textContent="Clear history";
+}
+el("hclear").onclick=()=>{
+ if(!confirmClear){confirmClear=true;el("hclear").textContent="Tap again to confirm";return}
+ const old=hist;hist=[];renderHist();save();toast("History cleared",()=>{hist=old;renderHist();save()});
+};
+el("hcopy").onclick=()=>copyText("Label\tPallets\tSystem\tFound\tDifference\t% off\tVerdict\tUnit\n"+[...hist].reverse().map(h=>[(h.label||"").replace(/\t/g," "),h.np||1,h.sys,h.est,h.diff,h.pct===null?"":h.pct.toFixed(1),VLB[h.v],h.u].join("\t")).join("\n"),el("hcopy"),"Copy all");
+
+try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");
+ x.fillStyle="#176b43";x.fillRect(0,0,180,180);x.fillStyle="#fff";x.fillRect(38,100,30,42);x.fillRect(75,70,30,72);x.fillRect(112,40,30,102);
+ el("icon").href=c.toDataURL("image/png")}catch(e){}
+
+load();applyTheme();renderHist();
+</script>
+</body>
+</html>
