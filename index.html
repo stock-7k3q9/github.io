@@ -88,7 +88,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 <section class="card">
 <div class="field">
 <label for="product">Product name (optional)</label>
-<input id="product" type="text" placeholder="e.g. Paper towels or bottled water" autocomplete="off" autocapitalize="sentences">
+<input id="product" type="text" placeholder="e.g. Cookies or curry sauce" autocomplete="off" autocapitalize="sentences">
 </div>
 </section>
 
@@ -147,7 +147,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 <script>
 const F=["perLayer","layers","partial","packsPerCase","itemsPerPack"];
 const DEF={perLayer:"",layers:"",partial:"0",packsPerCase:"1",itemsPerPack:"1"};
-const ACC={green:["#176b43","#2e9a65"],blue:["#1f5fbf","#5b9bf0"],purple:["#6b3fa0","#a47be0"],amber:["#a65e00","#d9962e"],slate:["#3d4852","#8a99a6"]};
+const ACC={green:[150,45],blue:[215,60],purple:[268,42],amber:[30,65],slate:[210,14]};
 const el=id=>document.getElementById(id);
 const num=id=>Number(el(id).value);
 const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString("en-US"):"\u2014";
@@ -163,15 +163,18 @@ function load(){let s=null;try{s=JSON.parse(localStorage.getItem("qsc3")||"null"
  if(s&&ACC[s.accent])accent=s.accent}
 
 function applyTheme(){
- const dark=theme==="dark"||(theme==="auto"&&mq.matches),r=document.documentElement;
- r.dataset.theme=dark?"dark":"light";
- r.style.setProperty("--green",ACC[accent][dark?1:0]);
- el("tc").content=dark?"#0f1a14":"#f3f6f3";
+ const dark=theme==="dark"||(theme==="auto"&&mq.matches),r=document.documentElement,[h,sa]=ACC[accent];
+ const P=dark
+  ?{bg:[sa*.6,8],card:[sa*.55,13],field:[sa*.6,9],line:[sa*.5,24],fline:[sa*.5,33],sec:[sa*.55,19],ink:[sa*.3,93],muted:[sa*.3,68],green:[Math.min(sa+15,80),52],danger:[85,72]}
+  :{bg:[sa*.55,94],card:[0,100],field:[0,100],line:[sa*.45,86],fline:[sa*.4,76],sec:[sa*.5,91],ink:[sa*.5,11],muted:[sa*.25,38],green:[Math.min(sa+15,80),32],danger:[75,40]};
+ Object.entries(P).forEach(([k,[s,l]])=>r.style.setProperty("--"+k,"hsl("+(k==="danger"?5:h)+" "+Math.round(s)+"% "+l+"%)"));
+ r.dataset.theme=dark?"dark":"light";r.style.colorScheme=dark?"dark":"light";
+ el("tc").content=getComputedStyle(r).getPropertyValue("--bg").trim()||(dark?"#0f1a14":"#f3f6f3");
  document.querySelectorAll("#themeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.t===theme));
- document.querySelectorAll("#sw button").forEach(b=>b.classList.toggle("on",b.dataset.a===accent));
+ document.querySelectorAll("#sw button").forEach(b=>{const [hh,ss]=ACC[b.dataset.a];b.style.background="hsl("+hh+" "+Math.min(ss+15,80)+"% "+(dark?52:34)+"%)";b.classList.toggle("on",b.dataset.a===accent)});
 }
 if(mq.addEventListener)mq.addEventListener("change",applyTheme);
-Object.keys(ACC).forEach(k=>{const b=document.createElement("button");b.dataset.a=k;b.style.background=ACC[k][0];b.setAttribute("aria-label",k);
+Object.keys(ACC).forEach(k=>{const b=document.createElement("button");b.dataset.a=k;b.setAttribute("aria-label",k);
  b.onclick=()=>{accent=k;applyTheme();save()};el("sw").appendChild(b)});
 document.querySelectorAll("#themeSeg button").forEach(b=>b.onclick=()=>{theme=b.dataset.t;applyTheme();save()});
 el("gear").onclick=()=>{const o=el("opts").classList.toggle("open");el("gear").setAttribute("aria-expanded",o)};
