@@ -1,13 +1,15 @@
 # Stock Count Tools
 
-Two small, single-page web apps built to speed up repetitive stock counting and auditing. Each one runs in the browser, works well on a phone, and can be added to an iPhone home screen like a normal app.
+Two small web apps that speed up stock counting and auditing. They run in the browser, work offline once installed, and can be added to an iPhone home screen like a normal app. No account, no server, nothing uploaded.
 
-| App | Address | File |
-| --- | --- | --- |
-| Quick Stock Count | the main page | `index.html` |
-| Audit Check | `/audit_check.html` | `audit_check.html` |
+Use the **Count | Audit** bar at the top of either page to switch between them, so one home-screen icon covers both.
 
-They are separate apps. Each keeps its own saved data and settings. A switch bar at the top of each page moves between them, so only one home-screen icon is needed.
+| App | File |
+| --- | --- |
+| Quick Stock Count (opens first) | `index.html` |
+| Audit Check | `audit_check.html` |
+
+Each app keeps its own saved data and settings.
 
 ---
 
@@ -15,81 +17,79 @@ They are separate apps. Each keeps its own saved data and settings. A switch bar
 
 Estimates how much stock is on a pallet without counting every case by hand.
 
-**What it does**
-
-Enter how the pallet is stacked and how the product is packaged, and the app calculates:
-
-- **Total outer cases** on the pallet
-- **Sellable packs** (cases x packs per case)
-- **Individual items** (packs x items per pack)
-
-Every result shows its working, for example `10 x 6 + 5 = 65 cases`, so each number can be double-checked at a glance.
-
-**How to use it**
-
 1. Optionally type a product name.
-2. Enter cases on a full layer, number of full layers, and any cases on a partial layer.
+2. Enter cases on a full layer, number of full layers, and any cases on an extra partial layer.
 3. Enter sellable packs per case and individual items per pack.
-4. Read the totals and the maths underneath.
-5. Tap **Add to tally** to log the pallet and build a running total.
+4. Read the totals: outer cases, sellable packs, and individual items. The maths is shown under each number, for example `10 × 6 + 5 = 65 cases`.
+5. Tap **Add to tally** to build a running total. Repeated entries for the same product merge into one line.
 
-**Features**
-
-- Large +/- buttons and a numeric keypad for one-handed use
-- Running tally that merges repeated entries for the same product
-- Undo for removed entries and cleared tallies
-- Warning when a number looks unusually large (likely a typo)
-- Copy a single count, the whole tally, or the tally as CSV for a spreadsheet
+Copy the tally as text or CSV (with a last-counted time), or use **Share tally** to send it through the phone's share sheet.
 
 ---
 
 ## Audit Check
 
-Compares what you find on the floor with what the system says, and tells you whether the gap is big enough to worry about. It works one item at a time.
+Compares what you count with what the system says, and tells you whether the gap is worth chasing. It works one item at a time.
 
-**What it does**
-
-1. Enter the quantity the system says you have, and whether it is in cases, packs, or items.
-2. Count the item using one block per pallet or location (cases on a full layer, full layers, partial layer). Add as many pallets as you need.
-3. See the result:
+1. Enter the quantity the system says, and choose cases, packs, or items.
+2. Count each pallet or location that holds the item. Use **Add another pallet** for more than one.
+3. Read the result:
    - **Matches**, **Probably fine**, or **Count again**
    - How far off you are, in units and as a percentage
    - **Chance it is just estimating error** (High, Medium or Low)
-4. Tap **Show the maths** to see every calculation.
-5. Tap **Save & next** to keep the result in the saved list and move on to the next item.
+4. Tap **Show the maths** to check every calculation.
+5. Tap **Save & next** to keep the result and move on to the next item.
 
-**Why the estimating-error rating exists**
+**Why the estimating-error rating exists.** You cannot see inside a pallet, so every count is an estimate. A small gap is often one layer holding a case more or less than expected. The rating compares the gap with how much error that kind of estimate could realistically cause, so small differences can be ignored and large ones investigated. It is a rule of thumb, not a statistical probability.
 
-You cannot see inside a pallet, so every count is an estimate based on the top layer multiplied by the number of layers. A small gap is often just one layer holding one case more or less than expected. The rating compares the gap with how much error that kind of estimate could realistically cause, so small differences can be ignored and large ones can be investigated.
+**Tolerance.** Under the circle icon at the top right, choose **Strict**, **Normal** or **Relaxed**, or set custom values:
 
-**Settings** (small circle icon at the top right)
+| Preset | % off | Layers off (per pallet) | Layer wobble (cases) |
+| --- | --- | --- | --- |
+| Strict | 2 | 0.5 | 0.5 |
+| Normal | 5 | 1 | 1 |
+| Relaxed | 10 | 1.5 | 2 |
 
-- Appearance: Auto, Light or Dark
-- Colour: green, blue, purple, amber or slate
-- Tolerances: how many percent and layers off before an item is flagged, and how many cases each layer could be off by
+An item is only marked **Count again** if it is off by more than the percentage and more than the layer allowance, and is outside the wobble range.
 
-**Saved items**
-
-Saved items stay on the device. **Copy all** pastes into a spreadsheet, one item per row.
+**Saved items** can be copied into a spreadsheet (tab separated, with a time column) or shared.
 
 ---
 
-## Running on an iPhone
+## Features in both apps
 
-Open each address in Safari, tap **Share**, then **Add to Home Screen**. Do this separately for each app to get two icons.
+- Works offline after the first visit
+- Help screen (the **?** button) explaining how to use the tool
+- Light, Dark or Auto appearance, with five colour themes. Text contrast is checked automatically so it stays readable in every combination
+- Backup and restore of saved data
+- Large touch targets and a numeric keypad for one-handed use
+- Undo for deletes and clears
+
+## Install on an iPhone
+
+Open the site in Safari, tap **Share**, then **Add to Home Screen**. Launch it from the new icon.
 
 ## Your data
 
-Everything runs in the browser. Entries and settings are saved only on the device you are using. Nothing is sent to a server, and no account is needed. Clearing browser or app data will erase saved entries.
+Everything is stored only in the browser on the device you are using. Nothing is sent anywhere. Clearing browser or app data erases saved entries, so use **Copy backup** now and then. Saved data does not sync between devices.
 
 ## Limitations
 
 - Results are **estimates**. Counts assume every full layer holds the same number of cases.
 - Mixed stacking, damaged cases, or unusual pallets should be counted by hand before submitting an official inventory count.
-- Saved entries live on one device and do not sync between devices.
+- These tools are independent of any inventory system and do not replace an official count.
 
 ## Files
 
-- `index.html`: Quick Stock Count
-- `audit_check.html`: Audit Check
-- `README.md`: this file
+| File | Purpose |
+| --- | --- |
+| `index.html` | Quick Stock Count |
+| `audit_check.html` | Audit Check |
+| `sw.js` | Offline support (service worker) |
+| `manifest.webmanifest` | App name, colours, and icons |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons |
+| `README.md` | This file |
+
+## Updating
+
+Upload changed files to the repository (same names replace the old ones). When you publish a change, also bump the `VERSION` value at the top of `sw.js` so phones clear their old offline copy. People with the app installed pick up changes the next time they open it with a connection.
