@@ -1,3 +1,5 @@
+![Stock Count Tools](logo-lockup.png)
+
 # Stock Count Tools
 
 Two small web apps that speed up stock counting and auditing. They run in the browser, work offline once installed, and can be added to an iPhone home screen like a normal app. No account, no server, nothing uploaded.
@@ -63,11 +65,15 @@ An item is only marked **Count again** if it is off by more than the percentage 
 - Light, Dark or Auto appearance, with five colour themes. Text contrast is checked automatically so it stays readable in every combination
 - Backup and restore of saved data
 - Large touch targets and a numeric keypad for one-handed use
+- Adapts to the screen: a single column on phones and foldable cover screens, and two columns on unfolded foldables and tablets, with the result pinned on screen while you enter counts. It follows the screen live, so folding or unfolding the phone resizes it without a reload
 - Undo for deletes and clears
 
-## Install on an iPhone
+## Install on a phone or tablet
 
-Open the site in Safari, tap **Share**, then **Add to Home Screen**. Launch it from the new icon.
+- **iPhone or iPad:** open the site in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android (Samsung, Pixel, foldables, tablets):** open the site in Chrome or Samsung Internet, open the menu, then choose **Install app** or **Add to Home screen**.
+
+Launch it from the new icon. Open it once with a connection so the offline copy is saved.
 
 ## Your data
 
@@ -88,6 +94,7 @@ Everything is stored only in the browser on the device you are using. Nothing is
 | `sw.js` | Offline support (service worker) |
 | `manifest.webmanifest` | App name, colours, and icons |
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons |
+| `logo.svg`, `logo-lockup.png` | The logo (square mark, and mark with wordmark) |
 | `README.md` | This file |
 
 ## Updating
