@@ -238,11 +238,11 @@ const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const VLB={match:"Matches",close:"Probably fine",deep:"Count again"};
 let unit="cases",tp=5,tl=1,tw=1,theme="auto",accent="navy",last=null,hist=[],cur=null,snap=null,tt=0,confirmClear=false,pallets=[],subs=[];
 
-function save(){try{localStorage.setItem("auc1",JSON.stringify({unit,tp,tl,tw,theme,accent,hist}))}catch(e){}}
+function save(){try{localStorage.setItem("auc1",JSON.stringify({unit,tp,tl,tw,theme,accent,hist,draft:getDraft()}))}catch(e){}}
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem("auc1")||"null")}catch(e){}
  if(s){if(["cases","packs","items"].includes(s.unit))unit=s.unit;if(Number.isFinite(s.tp))tp=s.tp;if(Number.isFinite(s.tl))tl=s.tl;if(Number.isFinite(s.tw))tw=s.tw;if(Array.isArray(s.hist))hist=s.hist;
   if(["auto","light","dark"].includes(s.theme))theme=s.theme;if(ACC[s.accent])accent=s.accent}
- el("tp").value=tp;el("tl").value=tl;el("tw").value=tw;clearFields();
+ el("tp").value=tp;el("tl").value=tl;el("tw").value=tw;clearFields();restoreDraft(s);
 }
 const hsl2rgb=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0),f(8),f(4)].map(x=>Math.round(x*255))};
 const relLum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
@@ -395,7 +395,7 @@ el("hclear").onclick=()=>{
 el("hcopy").onclick=()=>copyText(histText(),el("hcopy"),"Copy all");
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.4.1";el("ver").textContent=VERSION;
+const VERSION="1.4.2";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -434,6 +434,15 @@ function doShare(title,text){try{if(window.AndroidApp&&window.AndroidApp.share){
  document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".step button"))e.preventDefault()});
 })();
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type="number"]'))setTimeout(()=>{try{t.select()}catch(_){}},0)});
+function getDraft(){try{return{sys:el("sys").value,lab:el("lab").value,ppc:el("ppc").value,ipp:el("ipp").value,pallets:pallets.map(p=>({pl:p.pl,ly:p.ly,pa:p.pa}))}}catch(e){return null}}
+function restoreDraft(s){
+ const d=s&&s.draft;if(!d||typeof d!=="object")return;
+ const t=(v,def)=>v===undefined||v===null?def:String(v).slice(0,80);
+ el("sys").value=t(d.sys,"");el("lab").value=t(d.lab,"");el("ppc").value=t(d.ppc,"1");el("ipp").value=t(d.ipp,"1");
+ if(Array.isArray(d.pallets)&&d.pallets.length){pallets=d.pallets.slice(0,20).map(p=>({pl:t(p&&p.pl,""),ly:t(p&&p.ly,""),pa:t(p&&p.pa,"0")}))}
+ showFields();buildPallets();render();
+}
+el("lab").addEventListener("input",()=>save());
 function syncDock(){
  const v=document.querySelector("#res .verdict"),df=document.querySelector("#res .diff"),r=document.querySelector("#res .res");
  const cls=r?(["match","close","deep"].find(c=>r.classList.contains(c))||""):"";
@@ -442,7 +451,7 @@ function syncDock(){
  el("dockS").textContent=v?(df?df.textContent:"No difference"):"System number and your count";
  el("dockNext").textContent=el("next").textContent;
 }
-{const r0=render;render=function(){r0();syncDock()}}
+{const r0=render;render=function(){r0();syncDock();save()}}
 el("dockNext").onclick=()=>el("next").click();
 const EMB=document.documentElement.classList.contains("embed");
 function syncParent(){if(!EMB)return false;let q=null;try{q=JSON.parse(localStorage.getItem("qsc3")||"null")}catch(e){}if(!q)return false;let ch=false;

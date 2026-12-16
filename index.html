@@ -296,6 +296,7 @@ function calc(){
  el("math").textContent=fmt(pl)+" \u00d7 "+fmt(ly)+(pa?" + "+fmt(pa):"")+" = "+fmt(cases)+" cases";
  el("packMath").textContent=fmt(cases)+" \u00d7 "+fmt(pp)+" = "+fmt(packs);
  el("itemMath").textContent=fmt(packs)+" \u00d7 "+fmt(ip)+" = "+fmt(items);
+ el("packTotal").closest(".row").style.display=pp===1?"none":"";el("itemTotal").closest(".row").style.display=ip===1?"none":"";
  if(ly>15||pl>60||cases>1500){w.textContent="That looks unusually large. Double-check layers and cases per layer.";w.style.display="block"}
  return{cases,packs,items};
 }
@@ -313,7 +314,7 @@ function renderLog(){
   const r=document.createElement("div");r.className="item";
   const t=document.createElement("div");t.className="t";
   const n=document.createElement("div");n.className="n";n.textContent=g.name;
-  const d=document.createElement("div");d.className="d";d.textContent=fmt(g.cases)+" cases \u00b7 "+fmt(g.packs)+" packs \u00b7 "+fmt(g.items)+" items \u00b7 "+g.n+(g.n>1?" entries":" entry");
+  const d=document.createElement("div");d.className="d";d.textContent=unitParts(g.cases,g.packs,g.items).concat(g.n+(g.n>1?" entries":" entry")).join(" \u00b7 ");
   t.append(n,d);
   const b=document.createElement("button");b.textContent="Remove last";
   b.onclick=()=>{const idx=log.map(e=>key(e.name)).lastIndexOf(g.k);const [x]=log.splice(idx,1);renderLog();save();toast("Removed entry",()=>{log.splice(idx,0,x);renderLog();save()})};
@@ -321,7 +322,7 @@ function renderLog(){
  });
  const tot=gs.reduce((a,g)=>({c:a.c+g.cases,p:a.p+g.packs}),{c:0,p:0});
  el("tallyRow").style.display=gs.length?"flex":"none";
- el("tallyTotal").textContent=fmt(tot.c)+" cases \u00b7 "+fmt(tot.p)+" packs";
+ el("tallyTotal").textContent=unitParts(tot.c,tot.p,tot.p).join(" \u00b7 ");
  el("copyAll").disabled=el("csv").disabled=el("clearAll").disabled=el("shareAll").disabled=!gs.length;
  armedClear=false;el("clearAll").textContent="Clear tally";
 }
@@ -345,7 +346,7 @@ el("add").addEventListener("click",()=>{
 });
 el("copy").addEventListener("click",()=>{
  const r=calc();if(!r)return;
- copyText((el("product").value.trim()||"Product")+"\n"+el("math").textContent+"\nEstimated cases: "+fmt(r.cases)+"\nSellable packs: "+fmt(r.packs)+"\nIndividual items: "+fmt(r.items),el("copy"),"Copy count");
+ copyText((el("product").value.trim()||"Product")+"\n"+el("math").textContent+"\nEstimated cases: "+fmt(r.cases)+(num("packsPerCase")!==1?"\nSellable packs: "+fmt(r.packs):"")+(num("itemsPerPack")!==1?"\nIndividual items: "+fmt(r.items):""),el("copy"),"Copy count");
 });
 el("copyAll").addEventListener("click",()=>copyText(tallyText(),el("copyAll"),"Copy tally"));
 el("csv").addEventListener("click",()=>copyText("Product,Entries,Cases,Packs,Items,Last counted\n"+groups().map(g=>'"'+safeCell(g.name).replace(/"/g,'""')+'",'+g.n+","+g.cases+","+g.packs+","+g.items+","+ts(g.t)).join("\n"),el("csv"),"Copy as CSV"));
@@ -356,7 +357,7 @@ el("clearAll").addEventListener("click",()=>{
 el("reset").addEventListener("click",()=>{F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("perLayer").focus()});
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.4.1";el("ver").textContent=VERSION;
+const VERSION="1.4.2";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -364,7 +365,7 @@ const ts=t=>{if(!t)return"";const d=new Date(t),p=n=>String(n).padStart(2,"0");r
 const safeCell=s=>/^[=+\-@]/.test(s)?"'"+s:s;
 const num0=x=>Number.isFinite(+x)&&+x>=0;
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
-function tallyText(){return groups().map(g=>g.name+": "+fmt(g.cases)+" cases, "+fmt(g.packs)+" packs, "+fmt(g.items)+" items").join("\n")}
+function tallyText(){return groups().map(g=>g.name+": "+unitParts(g.cases,g.packs,g.items).join(", ")).join("\n")}
 if(!canShare){el("shareAll").style.display="none";el("shareAll").parentElement.style.gridTemplateColumns="1fr"}
 el("shareAll").onclick=()=>doShare("Stock tally",tallyText());
 function cleanLog(a){return(Array.isArray(a)?a:[]).filter(e=>e&&typeof e==="object").slice(0,500).map(e=>({name:String(e.name||"Product").slice(0,80),cases:+e.cases,packs:+e.packs,items:+e.items,t:+e.t||0})).filter(e=>num0(e.cases)&&num0(e.packs)&&num0(e.items))}
@@ -392,10 +393,13 @@ function doShare(title,text){try{if(window.AndroidApp&&window.AndroidApp.share){
  document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".step button"))e.preventDefault()});
 })();
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type="number"]'))setTimeout(()=>{try{t.select()}catch(_){}},0)});
+function unitParts(c,p,i){const a=[fmt(c)+" cases"];if(p!==c)a.push(fmt(p)+" packs");if(i!==p)a.push(fmt(i)+" items");return a}
 function syncDock(){
  el("dockN").textContent=el("caseTotal").textContent;
  const p=el("packTotal").textContent;
- el("dockS").textContent=p&&p!=="\u2014"?p+" packs":"Fill in the pallet layout";
+ const ok=p&&p!=="\u2014";
+ const rows=[];if(ok){if(el("packTotal").closest(".row").style.display!=="none")rows.push(p+" packs");if(el("itemTotal").closest(".row").style.display!=="none")rows.push(el("itemTotal").textContent+" items")}
+ el("dockS").textContent=ok?(rows.length?rows.join(" \u00b7 "):el("math").textContent):"Fill in the pallet layout";
 }
 {const c0=calc;calc=function(){const r=c0();syncDock();return r}}
 el("dockAdd").onclick=()=>{
