@@ -107,6 +107,24 @@ button:focus-visible,.nav a:focus-visible{outline:3px solid var(--green);outline
  body.split .toast{right:calc(50% + 16px);max-width:none}
 }
 footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
+.gear{min-height:40px;width:40px;opacity:.9;font-size:18px}
+.step button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hd{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}.hd h2{margin:0}
+.linkbtn{min-height:36px;padding:4px 12px;font-size:14px;background:transparent;border:0;color:var(--green)}
+footer a{color:inherit}
+.dock{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.dock .dk{min-width:0;flex:1}
+.dock .dv{font-size:26px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums}
+.dock .dv small{font-size:13px;font-weight:600;color:var(--muted)}
+.dock .ds{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock button{min-height:50px;padding:0 22px;flex:none}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+@media(min-width:640px){.dock{display:none}.toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:720px) and (min-height:560px){
+ body.split .dock{display:flex;position:fixed;left:0;bottom:0;width:50%}
+ body.split main{padding-bottom:104px}
+ body.split .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -116,7 +134,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 <div class="top">
 <div><h1>Quick Stock Count</h1>
 <div class="sub">Estimate cases and sellable units on a pallet.</div></div>
-<div class="tbtns"><button class="gear sbtn" id="sbtn" aria-label="Show Audit Check beside Count" aria-pressed="true" title="Split view"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button><button class="gear" id="hbtn" aria-label="Help" aria-expanded="false">?</button><button class="gear" id="gear" aria-label="Display options" aria-expanded="false">&#9680;</button></div>
+<div class="tbtns"><button class="gear sbtn" id="sbtn" aria-label="Show Audit Check beside Count" aria-pressed="true" title="Split view"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button><button class="gear" id="hbtn" aria-label="Help" aria-expanded="false">?</button><button class="gear" id="gear" aria-label="Display options" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div>
 </div>
 
 <section class="card opts" id="opts">
@@ -152,7 +170,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 </section>
 
 <section class="card">
-<h2>1. Pallet layout</h2>
+<div class="hd"><h2>1. Pallet layout</h2><button class="linkbtn" id="reset">Clear</button></div>
 <div class="field"><label for="perLayer">Cases on a full layer</label>
 <div class="step"><button data-s="perLayer" data-d="-1">&minus;</button><input id="perLayer" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="perLayer" data-d="1">+</button></div></div>
 <div class="field"><label for="layers">Number of full layers</label>
@@ -203,7 +221,6 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 </section>
 
 </div><div class="colB">
-<button id="reset" style="width:100%">Reset pallet fields</button>
 <section class="card">
 <h2>Backup</h2>
 <div class="actions" style="margin-top:0"><button id="bk">Copy backup</button><button id="rs">Restore</button></div>
@@ -211,9 +228,13 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 <div class="hint">Your tally is stored only on this device. Copy a backup somewhere safe now and then.</div>
 </section>
 </div></div>
-<footer>Quick Stock Count v<span id="ver"></span> &middot; Estimates only. Your data stays on this device.</footer>
+<footer>Quick Stock Count v<span id="ver"></span> &middot; Estimates only. Your data stays on this device. &middot; <a href="privacy.html">Privacy</a></footer>
 </main>
 <aside class="auditpane" id="ap" aria-label="Audit Check"></aside>
+</div>
+<div class="dock" id="dock" aria-label="Running total">
+<div class="dk"><div class="dv"><span id="dockN">&mdash;</span> <small>cases</small></div><div class="ds" id="dockS"></div></div>
+<button class="primary" id="dockAdd">Add to tally</button>
 </div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Undo</button></div>
 <script>
@@ -326,11 +347,11 @@ el("clearAll").addEventListener("click",()=>{
  if(!armedClear){armedClear=true;el("clearAll").textContent="Tap again to confirm";return}
  const old=log;log=[];renderLog();save();toast("Tally cleared",()=>{log=old;renderLog();save()});
 });
-el("reset").addEventListener("click",()=>{F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("product").focus()});
+el("reset").addEventListener("click",()=>{F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("perLayer").focus()});
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.3.0";el("ver").textContent=VERSION;
-const canShare=typeof navigator.share==="function";
+const VERSION="1.4.0";el("ver").textContent=VERSION;
+const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
 const ts=t=>{if(!t)return"";const d=new Date(t),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())};
@@ -339,7 +360,7 @@ const num0=x=>Number.isFinite(+x)&&+x>=0;
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 function tallyText(){return groups().map(g=>g.name+": "+fmt(g.cases)+" cases, "+fmt(g.packs)+" packs, "+fmt(g.items)+" items").join("\n")}
 if(!canShare){el("shareAll").style.display="none";el("shareAll").parentElement.style.gridTemplateColumns="1fr"}
-el("shareAll").onclick=()=>{try{navigator.share({title:"Stock tally",text:tallyText()}).catch(()=>{})}catch(e){}};
+el("shareAll").onclick=()=>doShare("Stock tally",tallyText());
 function cleanLog(a){return(Array.isArray(a)?a:[]).filter(e=>e&&typeof e==="object").slice(0,500).map(e=>({name:String(e.name||"Product").slice(0,80),cases:+e.cases,packs:+e.packs,items:+e.items,t:+e.t||0})).filter(e=>num0(e.cases)&&num0(e.packs)&&num0(e.items))}
 el("bk").onclick=()=>copyText(JSON.stringify({app:"quick-stock-count",v:1,log}),el("bk"),"Copy backup");
 el("rs").onclick=()=>{
@@ -351,6 +372,30 @@ el("rs").onclick=()=>{
  el("rs").textContent=ok?"Restored":"Not a valid backup";setTimeout(()=>el("rs").textContent="Restore",1800);
 };
 
+function doShare(title,text){try{if(window.AndroidApp&&window.AndroidApp.share){window.AndroidApp.share(title,text);return}navigator.share({title:title,text:text}).catch(()=>{})}catch(e){}}
+(function(){
+ let t=0,iv=0;
+ const stop=()=>{clearTimeout(t);clearInterval(iv);t=iv=0};
+ document.addEventListener("pointerdown",e=>{
+  const b=e.target.closest&&e.target.closest(".step button");if(!b)return;
+  b._held=false;if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+  stop();t=setTimeout(()=>{b._held=true;iv=setInterval(()=>b.click(),90)},450);
+ });
+ ["pointerup","pointercancel"].forEach(n=>document.addEventListener(n,stop,true));
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".step button");if(b&&b._held&&e.isTrusted){e.stopPropagation();e.preventDefault()}},true);
+ document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".step button"))e.preventDefault()});
+})();
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type="number"]'))setTimeout(()=>{try{t.select()}catch(_){}},0)});
+function syncDock(){
+ el("dockN").textContent=el("caseTotal").textContent;
+ const p=el("packTotal").textContent;
+ el("dockS").textContent=p&&p!=="\u2014"?p+" packs":"Fill in the pallet layout";
+}
+{const c0=calc;calc=function(){const r=c0();syncDock();return r}}
+el("dockAdd").onclick=()=>{
+ const ok=!!calc();el("add").click();
+ if(ok){const b=el("dockAdd");b.textContent="Added";setTimeout(()=>b.textContent="Add to tally",1200)}
+};
 const SPK="qsc_split",wmq=matchMedia("(min-width:720px) and (min-height:560px)");
 let splitOn=true;try{splitOn=localStorage.getItem(SPK)!=="off"}catch(e){}
 function applySplit(){

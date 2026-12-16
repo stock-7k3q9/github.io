@@ -102,3 +102,8 @@ Everything is stored only in the browser on the device you are using. Nothing is
 ## Updating
 
 Upload changed files to the repository (same names replace the old ones). When you publish a change, also bump the `VERSION` value at the top of `sw.js` so phones clear their old offline copy. People with the app installed pick up changes the next time they open it with a connection.
+
+
+## Privacy
+
+`privacy.html` is the privacy policy page. Both apps link to it from the footer. Fill in your contact email in that file before publishing the app in a store.
