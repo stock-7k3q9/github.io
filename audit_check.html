@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f6f3" id="tc">
+<meta name="theme-color" content="#ECEFF3" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,9 +16,9 @@
 <title>Audit Check</title>
 <style>
 :root{--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---ink:#17231d;--muted:#64736a;--line:#dce5df;--bg:#f3f6f3;--card:#fff;--field:#fff;--fline:#cbd7cf;--sec:#edf1ee;--danger:#b3261e;--green:#176b43;--warn:#a65e00}
-:root[data-theme="dark"]{color-scheme:dark;--ink:#e8f0ea;--muted:#9bb0a3;--line:#2a3a31;--bg:#0f1a14;--card:#16241c;--field:#0f1a14;--fline:#3a4d41;--sec:#22332a;--danger:#f2958f;--warn:#e0a03a}
-@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--ink:#e8f0ea;--muted:#9bb0a3;--line:#2a3a31;--bg:#0f1a14;--card:#16241c;--field:#0f1a14;--fline:#3a4d41;--sec:#22332a;--danger:#f2958f;--warn:#e0a03a;--green:#2e9a65}}
+--ink:#161B22;--muted:#575F6B;--line:#D5DAE2;--bg:#ECEFF3;--card:#fff;--field:#fff;--fline:#B8C0CC;--sec:#E3E7ED;--danger:#AA2418;--green:#2C5896;--warn:#885207;--ok:#196B42}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#EBEDEF;--muted:#A4ACB7;--line:#313B49;--bg:#101419;--card:#1A2028;--field:#11161C;--fline:#435165;--sec:#262F3B;--danger:#F37468;--green:#79A0D8;--warn:#D98E26;--ok:#33CC80}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--ink:#EBEDEF;--muted:#A4ACB7;--line:#313B49;--bg:#101419;--card:#1A2028;--field:#11161C;--fline:#435165;--sec:#262F3B;--danger:#F37468;--green:#79A0D8;--warn:#D98E26;--ok:#33CC80}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -54,9 +54,9 @@ button:active{opacity:.7}button:disabled{opacity:.4}
 .addp{width:100%;border-style:dashed}
 .res{border-radius:13px;padding:15px;border:1px solid var(--line);background:var(--sec)}
 .res.match,.res.close,.res.deep{border-width:2px}
-.res.match{border-color:var(--green)}.res.close{border-color:var(--warn)}.res.deep{border-color:var(--danger)}
+.res.match{border-color:var(--ok)}.res.close{border-color:var(--warn)}.res.deep{border-color:var(--danger)}
 .badge{display:inline-block;font-size:13px;font-weight:700;border-radius:20px;padding:4px 12px;color:var(--on)}
-.b-match{background:var(--green)}.b-close{background:var(--warn)}.b-deep{background:var(--danger)}
+.b-match{background:var(--ok)}.b-close{background:var(--warn)}.b-deep{background:var(--danger)}
 .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-top:12px}
 .lbl:first-child{margin-top:0}
 .big{font-size:38px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -72,7 +72,7 @@ button:active{opacity:.7}button:disabled{opacity:.4}
 .sw button.on{outline:2px solid var(--ink);outline-offset:2px}
 .sumline{font-size:14px;color:var(--muted);margin:0 0 10px}
 .hi{border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card)}
-.hi.match{border-left-color:var(--green)}.hi.close{border-left-color:var(--warn)}.hi.deep{border-left-color:var(--danger)}
+.hi.match{border-left-color:var(--ok)}.hi.close{border-left-color:var(--warn)}.hi.deep{border-left-color:var(--danger)}
 .hi .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .hi .n{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hi .d{font-size:14px;margin-top:5px;font-variant-numeric:tabular-nums}
@@ -81,7 +81,7 @@ button:active{opacity:.7}button:disabled{opacity:.4}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:0 auto;background:#17231d;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:5}
 .toast button{min-height:38px;background:#2e9a65;color:#fff;border:0}
 .verdict{font-size:30px;font-weight:800;line-height:1.1}
-.res.match .verdict{color:var(--green)}.res.close .verdict{color:var(--warn)}.res.deep .verdict{color:var(--danger)}
+.res.match .verdict{color:var(--ok)}.res.close .verdict{color:var(--warn)}.res.deep .verdict{color:var(--danger)}
 .adv{font-size:15px;margin:6px 0 14px;line-height:1.4}
 .line{font-size:17px;font-variant-numeric:tabular-nums;margin:2px 0}
 .diff{font-size:24px;font-weight:750;margin:12px 0 4px;font-variant-numeric:tabular-nums}
@@ -118,14 +118,19 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 .step button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 footer a{color:inherit}
 .dock{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:3px solid var(--line)}
-.dock.match{border-top-color:var(--green)}.dock.close{border-top-color:var(--warn)}.dock.deep{border-top-color:var(--danger)}
+.dock.match{border-top-color:var(--ok)}.dock.close{border-top-color:var(--warn)}.dock.deep{border-top-color:var(--danger)}
 .dock .dk{min-width:0;flex:1}
 .dock .dv{font-size:20px;font-weight:800;line-height:1.15}
-.dock.match .dv{color:var(--green)}.dock.close .dv{color:var(--warn)}.dock.deep .dv{color:var(--danger)}
+.dock.match .dv{color:var(--ok)}.dock.close .dv{color:var(--warn)}.dock.deep .dv{color:var(--danger)}
 .dock .ds{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dock button{min-height:50px;padding:0 20px;flex:none}
 .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 @media(min-width:640px){.dock{display:none}.toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+details.bk summary{font-size:16px;font-weight:bold;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:28px}
+details.bk summary::-webkit-details-marker{display:none}
+details.bk summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .15s}
+details.bk[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+details.bk[open] summary{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -209,10 +214,11 @@ footer a{color:inherit}
 <div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Undo</button></div>
 </div><div class="colB">
 <section class="card">
-<h2>Backup</h2>
+<details class="bk"><summary>Backup and restore</summary>
 <div class="actions" style="margin-top:0;grid-template-columns:1fr 1fr"><button id="bk">Copy backup</button><button id="rs">Restore</button></div>
 <textarea id="bkbox" placeholder="To restore, paste a backup here, then tap Restore." spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
 <div class="hint">Saved items are stored only on this device. Copy a backup somewhere safe now and then.</div>
+</details>
 </section>
 </div></div>
 <footer>Audit Check v<span id="ver"></span> &middot; Estimates only. Your data stays on this device. &middot; <a href="privacy.html">Privacy</a></footer>
@@ -222,7 +228,7 @@ footer a{color:inherit}
 <button class="primary" id="dockNext">Next item</button>
 </div>
 <script>
-const ACC={green:[150,45],blue:[215,60],purple:[268,42],amber:[30,65],slate:[210,14]};
+const ACC={navy:[215,40],green:[150,45],purple:[268,42],amber:[30,65],slate:[210,14]};
 const el=id=>document.getElementById(id);
 const mq=window.matchMedia("(prefers-color-scheme: dark)");
 const fmt=n=>Math.round(n).toLocaleString("en-US");
@@ -230,7 +236,7 @@ const sgn=n=>(n>0?"+":n<0?"\u2212":"")+fmt(Math.abs(n));
 const spct=p=>p===null?"n/a":(p>0?"+":p<0?"\u2212":"")+Math.abs(p).toFixed(1)+"%";
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const VLB={match:"Matches",close:"Probably fine",deep:"Count again"};
-let unit="cases",tp=5,tl=1,tw=1,theme="auto",accent="green",last=null,hist=[],cur=null,snap=null,tt=0,confirmClear=false,pallets=[],subs=[];
+let unit="cases",tp=5,tl=1,tw=1,theme="auto",accent="navy",last=null,hist=[],cur=null,snap=null,tt=0,confirmClear=false,pallets=[],subs=[];
 
 function save(){try{localStorage.setItem("auc1",JSON.stringify({unit,tp,tl,tw,theme,accent,hist}))}catch(e){}}
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem("auc1")||"null")}catch(e){}
@@ -248,7 +254,7 @@ function applyTheme(){
   ?{bg:[sa*.6,8],card:[sa*.55,13],field:[sa*.6,9],line:[sa*.5,24],fline:[sa*.5,33],sec:[sa*.55,19],ink:[sa*.3,93],muted:[sa*.3,68]}
   :{bg:[sa*.55,94],card:[0,100],field:[0,100],line:[sa*.45,86],fline:[sa*.4,76],sec:[sa*.5,91],ink:[sa*.5,11],muted:[sa*.25,38]};
  const on=dark?[11,20,15]:[255,255,255],bgs=["bg","card","sec"].map(k=>hsl2rgb(h,Math.round(P[k][0]),P[k][1]));
- const A={green:[h,Math.min(sa+15,80)],danger:[5,dark?85:75],warn:[35,dark?70:90]};
+ const A={green:[h,Math.min(sa+15,80)],danger:[5,dark?85:75],warn:[35,dark?70:90],ok:[150,dark?60:62]};
  Object.entries(P).forEach(([k,[s,l]])=>r.style.setProperty("--"+k,"hsl("+h+" "+Math.round(s)+"% "+l+"%)"));
  Object.entries(A).forEach(([k,[hh,ss]])=>r.style.setProperty("--"+k,"hsl("+hh+" "+ss+"% "+fit(hh,ss,dark,bgs,on)+"%)"));
  r.style.setProperty("--on",dark?"#0b140f":"#ffffff");
@@ -389,7 +395,7 @@ el("hclear").onclick=()=>{
 el("hcopy").onclick=()=>copyText(histText(),el("hcopy"),"Copy all");
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.4.0";el("ver").textContent=VERSION;
+const VERSION="1.4.1";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});

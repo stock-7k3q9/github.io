@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14251d" id="tc">
+<meta name="theme-color" content="#ECEFF3" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,9 +15,9 @@
 <title>Quick Stock Count</title>
 <style>
 :root{--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---ink:#17231d;--muted:#64736a;--line:#dce5df;--bg:#f3f6f3;--card:#fff;--field:#fff;--fline:#cbd7cf;--sec:#edf1ee;--danger:#b3261e;--green:#176b43}
-:root[data-theme="dark"]{color-scheme:dark;--ink:#e8f0ea;--muted:#9bb0a3;--line:#2a3a31;--bg:#0f1a14;--card:#16241c;--field:#0f1a14;--fline:#3a4d41;--sec:#22332a;--danger:#f2958f}
-@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--ink:#e8f0ea;--muted:#9bb0a3;--line:#2a3a31;--bg:#0f1a14;--card:#16241c;--field:#0f1a14;--fline:#3a4d41;--sec:#22332a;--danger:#f2958f;--green:#2e9a65}}
+--ink:#161B22;--muted:#575F6B;--line:#D5DAE2;--bg:#ECEFF3;--card:#fff;--field:#fff;--fline:#B8C0CC;--sec:#E3E7ED;--danger:#AA2418;--green:#2C5896;--warn:#885207;--ok:#196B42}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#EBEDEF;--muted:#A4ACB7;--line:#313B49;--bg:#101419;--card:#1A2028;--field:#11161C;--fline:#435165;--sec:#262F3B;--danger:#F37468;--green:#79A0D8;--warn:#D98E26;--ok:#33CC80}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--ink:#EBEDEF;--muted:#A4ACB7;--line:#313B49;--bg:#101419;--card:#1A2028;--field:#11161C;--fline:#435165;--sec:#262F3B;--danger:#F37468;--green:#79A0D8;--warn:#D98E26;--ok:#33CC80}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -125,6 +125,11 @@ footer a{color:inherit}
  body.split main{padding-bottom:104px}
  body.split .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
+details.bk summary{font-size:16px;font-weight:bold;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:28px}
+details.bk summary::-webkit-details-marker{display:none}
+details.bk summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .15s}
+details.bk[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+details.bk[open] summary{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -222,10 +227,11 @@ footer a{color:inherit}
 
 </div><div class="colB">
 <section class="card">
-<h2>Backup</h2>
+<details class="bk"><summary>Backup and restore</summary>
 <div class="actions" style="margin-top:0"><button id="bk">Copy backup</button><button id="rs">Restore</button></div>
 <textarea id="bkbox" placeholder="To restore, paste a backup here, then tap Restore." spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
 <div class="hint">Your tally is stored only on this device. Copy a backup somewhere safe now and then.</div>
+</details>
 </section>
 </div></div>
 <footer>Quick Stock Count v<span id="ver"></span> &middot; Estimates only. Your data stays on this device. &middot; <a href="privacy.html">Privacy</a></footer>
@@ -240,12 +246,12 @@ footer a{color:inherit}
 <script>
 const F=["perLayer","layers","partial","packsPerCase","itemsPerPack"];
 const DEF={perLayer:"",layers:"",partial:"0",packsPerCase:"1",itemsPerPack:"1"};
-const ACC={green:[150,45],blue:[215,60],purple:[268,42],amber:[30,65],slate:[210,14]};
+const ACC={navy:[215,40],green:[150,45],purple:[268,42],amber:[30,65],slate:[210,14]};
 const el=id=>document.getElementById(id);
 const num=id=>Number(el(id).value);
 const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString("en-US"):"\u2014";
 const key=n=>n.trim().toLowerCase();
-let log=[],theme="auto",accent="green",armedClear=false,snap=null,tt=0;
+let log=[],theme="auto",accent="navy",armedClear=false,snap=null,tt=0;
 const mq=window.matchMedia("(prefers-color-scheme: dark)");
 
 function save(){try{const s={product:el("product").value,log,theme,accent};F.forEach(f=>s[f]=el(f).value);localStorage.setItem("qsc3",JSON.stringify(s))}catch(e){}}
@@ -350,7 +356,7 @@ el("clearAll").addEventListener("click",()=>{
 el("reset").addEventListener("click",()=>{F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("perLayer").focus()});
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.4.0";el("ver").textContent=VERSION;
+const VERSION="1.4.1";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
