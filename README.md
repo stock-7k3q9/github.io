@@ -6,6 +6,8 @@ Two small web apps that speed up stock counting and auditing. They run in the br
 
 Use the **Count | Audit** bar at the top of either page to switch between them, so one home-screen icon covers both.
 
+**Split view on wide screens.** On an unfolded foldable phone or a tablet (at least 720 px wide and 560 px tall), Audit Check opens in a pane beside Count, so you can count and compare without switching. Folded phones and normal phones keep the single page with the Count | Audit bar. Use the split icon at the top right to turn the split view off or on; the choice is remembered on that device.
+
 | App | File |
 | --- | --- |
 | Quick Stock Count (opens first) | `index.html` |

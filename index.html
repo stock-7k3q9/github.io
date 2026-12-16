@@ -91,16 +91,32 @@ button:focus-visible,.nav a:focus-visible{outline:3px solid var(--green);outline
  input{height:56px}.step button{min-height:56px}button{min-height:54px}
  h1{font-size:32px}.big{font-size:48px}.verdict{font-size:38px}.diff{font-size:28px}.line{font-size:19px}
 }
+.sbtn{display:none}
+.gear[aria-pressed="true"]{opacity:1}
+.auditpane{display:none}
+@media(min-width:720px) and (min-height:560px){
+ .sbtn{display:flex;align-items:center;justify-content:center}
+ body.split{overflow:hidden}
+ body.split .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+ body.split main{max-width:none;margin:0;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 32px}
+ body.split .nav{display:none}
+ body.split .cols{display:block}
+ body.split .sticky{position:static}
+ body.split .auditpane{display:block;border-left:1px solid var(--line);height:100%;min-width:0}
+ body.split .auditpane iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+ body.split .toast{right:calc(50% + 16px);max-width:none}
+}
 footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 </style>
 </head>
 <body>
+<div class="wrap" id="wrap">
 <main>
 <nav class="nav" aria-label="Switch tool"><a href="./" class="cur" aria-current="page">Count</a><a href="audit_check.html">Audit</a></nav>
 <div class="top">
 <div><h1>Quick Stock Count</h1>
 <div class="sub">Estimate cases and sellable units on a pallet.</div></div>
-<div class="tbtns"><button class="gear" id="hbtn" aria-label="Help" aria-expanded="false">?</button><button class="gear" id="gear" aria-label="Display options" aria-expanded="false">&#9680;</button></div>
+<div class="tbtns"><button class="gear sbtn" id="sbtn" aria-label="Show Audit Check beside Count" aria-pressed="true" title="Split view"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button><button class="gear" id="hbtn" aria-label="Help" aria-expanded="false">?</button><button class="gear" id="gear" aria-label="Display options" aria-expanded="false">&#9680;</button></div>
 </div>
 
 <section class="card opts" id="opts">
@@ -122,6 +138,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 <li>Read the totals. The maths is shown under the count.</li>
 <li>Tap Add to tally to keep a running total.</li>
 </ol>
+<p><strong>Wide screens.</strong> On an unfolded phone or a tablet, Audit Check opens beside Count so you can use both without switching. Tap the split icon to turn this off.</p>
 <p><strong>Estimate only.</strong> It assumes every full layer holds the same number of cases. Count mixed, damaged or unusual pallets by hand.</p>
 <p><strong>Private.</strong> Everything stays on this device. Nothing is uploaded and no account is needed.</p>
 </section>
@@ -196,6 +213,8 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
 </div></div>
 <footer>Quick Stock Count v<span id="ver"></span> &middot; Estimates only. Your data stays on this device.</footer>
 </main>
+<aside class="auditpane" id="ap" aria-label="Audit Check"></aside>
+</div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Undo</button></div>
 <script>
 const F=["perLayer","layers","partial","packsPerCase","itemsPerPack"];
@@ -310,7 +329,7 @@ el("clearAll").addEventListener("click",()=>{
 el("reset").addEventListener("click",()=>{F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("product").focus()});
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.2.0";el("ver").textContent=VERSION;
+const VERSION="1.3.0";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function";
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -332,7 +351,18 @@ el("rs").onclick=()=>{
  el("rs").textContent=ok?"Restored":"Not a valid backup";setTimeout(()=>el("rs").textContent="Restore",1800);
 };
 
-load();applyTheme();renderLog();calc();
+const SPK="qsc_split",wmq=matchMedia("(min-width:720px) and (min-height:560px)");
+let splitOn=true;try{splitOn=localStorage.getItem(SPK)!=="off"}catch(e){}
+function applySplit(){
+ const on=splitOn&&wmq.matches;
+ document.body.classList.toggle("split",on);
+ el("sbtn").setAttribute("aria-pressed",splitOn?"true":"false");
+ const ap=el("ap");
+ if(on&&!ap.firstChild){const f=document.createElement("iframe");f.src="audit_check.html?embed=1";f.title="Audit Check";ap.appendChild(f)}
+}
+if(wmq.addEventListener)wmq.addEventListener("change",applySplit);
+el("sbtn").onclick=()=>{splitOn=!splitOn;try{localStorage.setItem(SPK,splitOn?"on":"off")}catch(e){}applySplit()};
+load();applyTheme();renderLog();calc();applySplit();
 </script>
 </body>
 </html>
