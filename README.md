@@ -2,7 +2,7 @@
 
 # Stock Count Tools
 
-Two small web apps that speed up stock counting and auditing. They run in the browser, work offline once installed, and can be added to an iPhone home screen like a normal app. No account, no server, nothing uploaded.
+Two small web apps that speed up stock counting and auditing. They run in the browser, work offline once installed, and can be added to an phone home screen like a normal app. No account, no server, nothing uploaded.
 
 Use the **Count | Audit** bar at the top of either page to switch between them, so one home-screen icon covers both.
 
