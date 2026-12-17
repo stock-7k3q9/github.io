@@ -1,6 +1,6 @@
 // Stock Count Tools service worker: network first, cached copy when offline.
 // Bump VERSION whenever you publish a change so old caches are cleared.
-const VERSION = "1.4.2";
+const VERSION = "1.6.0";
 const CACHE = "stock-count-" + VERSION;
 const ASSETS = ["./", "index.html", "audit_check.html", "privacy.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 

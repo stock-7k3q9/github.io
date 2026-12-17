@@ -131,6 +131,107 @@ details.bk summary::-webkit-details-marker{display:none}
 details.bk summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .15s}
 details.bk[open] summary::after{transform:rotate(-135deg);margin-top:3px}
 details.bk[open] summary{margin-bottom:12px}
+details.bk summary small{font-weight:400;font-size:12px;color:var(--muted);margin-left:auto;margin-right:10px}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sec);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.banner[hidden]{display:none}
+.banner button{min-height:36px;padding:4px 14px;font-size:14px;flex:none}
+.chips{display:flex;gap:8px;margin:0 0 10px}
+.chips button{min-height:36px;padding:4px 14px;font-size:14px;border-radius:20px}
+.hbtns{display:flex;gap:8px;margin-top:8px}
+.hbtns .x{margin-top:0}
+.hi .x.rc{color:var(--green)}
+.tips{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+</style>
+<style id="v2">
+/* ===== Design layer v2: tokens, surfaces, controls =====
+   Remove this whole <style id="v2"> block to return to the previous look. */
+:root{--r-card:20px;--r-ctl:14px;--r-in:12px;--thumb:#fff;--shadow:0 1px 2px rgba(16,24,40,.06),0 0 0 1px rgba(16,24,40,.04)}
+:root[data-theme="dark"]{--thumb:#3B4758;--shadow:0 0 0 1px rgba(255,255,255,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--thumb:#3B4758;--shadow:0 0 0 1px rgba(255,255,255,.06)}}
+body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{padding-top:14px}
+
+/* header */
+.top{align-items:center;margin:2px 0 16px}
+h1{font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.025em;margin:0 0 4px}
+.sub{font-size:15px;line-height:1.35;margin:0}
+.gear{background:var(--sec);border:0;color:var(--ink);opacity:1;margin-top:0;width:40px;min-height:40px;height:40px}
+.gear[aria-expanded="true"],.gear[aria-pressed="true"]{background:color-mix(in srgb,var(--green) 20%,var(--sec));color:var(--green)}
+.nav{background:var(--sec);border:0;border-radius:13px;padding:3px;gap:2px;margin-bottom:16px}
+.nav a{padding:9px 8px;border-radius:10px;font-size:15px;font-weight:600;color:var(--muted)}
+.nav a.cur{background:var(--thumb);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+
+/* surfaces and type */
+.card{border:0;border-radius:var(--r-card);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+h2{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:0 0 14px}
+label{font-size:14px;font-weight:600;margin:0 0 7px}
+.hint{font-size:13px;margin-top:7px}
+.field{margin-bottom:16px}.field:last-child{margin-bottom:0}
+.notice{font-size:12px}
+
+/* controls */
+input{height:52px;border-radius:var(--r-in);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=text]{font-size:16px;font-weight:500}
+input::placeholder{font-weight:400;color:var(--muted);opacity:.9}
+input:focus,textarea:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 30%,transparent)}
+.step{grid-template-columns:52px 1fr 52px;gap:8px}
+.step button{min-height:52px;font-size:24px;font-weight:500;border:0;border-radius:var(--r-in)}
+button{border-radius:var(--r-ctl);border:0;min-height:50px;transition:transform .12s ease,opacity .12s ease}
+button:active{transform:scale(.98);opacity:.85}
+.primary{background:var(--green);color:var(--on)}
+.actions{gap:10px;margin-top:14px}
+.actions.quiet{margin-top:6px}
+.actions.quiet button,#skip{background:transparent;min-height:44px;color:var(--green)}
+.actions.quiet .danger{color:var(--danger)}
+#skip{color:var(--muted);width:100%;margin-top:6px}
+.linkbtn{background:transparent}
+.seg,.seg3{background:var(--sec);border-radius:13px;padding:3px;gap:2px}
+.seg button,.seg3 button{background:transparent;color:var(--muted);border:0;border-radius:10px;min-height:42px;font-size:14px}
+.seg button.on,.seg3 button.on{background:var(--thumb)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.sw button{border-radius:50%}
+
+/* count: result */
+.results{background:color-mix(in srgb,var(--green) 9%,var(--card));border:0;border-radius:16px;padding:18px}
+.biglabel{font-size:12px;font-weight:650;letter-spacing:.08em}
+.big{font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:6px 0 8px}
+.row{border-top:1px solid color-mix(in srgb,var(--green) 16%,transparent)}
+#toAudit{grid-column:1/-1;font-size:15px}
+@media(max-width:639px){.actions:has(#add){grid-template-columns:1fr 1fr}#toAudit{grid-column:auto}}
+@media(min-width:720px) and (min-height:560px){body.split .actions:has(#add){grid-template-columns:1fr 1fr}body.split #toAudit{grid-column:auto}}
+.item{padding:13px 0}
+.item button{background:transparent;color:var(--danger);min-height:40px}
+
+/* collapsible rows (packaging, backup) */
+details.bk summary{font-size:17px;font-weight:650;letter-spacing:-.01em;min-height:30px}
+details.bk summary small{font-size:14px;max-width:60%;text-align:right}
+details.bk[open] summary{margin-bottom:16px}
+
+/* running-total dock */
+.dock{background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:.5px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.dock .dv{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.dock button{border-radius:var(--r-ctl);min-height:52px}
+.toast{border-radius:14px;background:rgba(28,32,40,.96)}
+
+/* audit */
+.pal{border:0;background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 16px;margin:0 0 16px}
+.pal:last-of-type{border-bottom:0;padding-bottom:4px}
+.addp{border:1.5px dashed var(--fline);background:transparent;color:var(--green)}
+.res{border:0!important;border-radius:16px;padding:18px}
+.res.match{background:color-mix(in srgb,var(--ok) 11%,var(--card))}
+.res.close{background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+.res.deep{background:color-mix(in srgb,var(--danger) 11%,var(--card))}
+.verdict{font-size:32px;letter-spacing:-.02em}
+.hi{border:0;border-left:4px solid var(--muted);border-radius:14px;background:var(--sec);padding:12px 14px}
+.hi .x{background:transparent;padding:2px 6px}
+#hcopy:disabled,#hclear:disabled,#hshare:disabled,#copy:disabled{display:none}
+.actions:has(#copy:disabled){grid-template-columns:1fr}
+.banner{border:0;border-radius:14px}
+#copyAll:disabled,#shareAll:disabled,#csv:disabled,#clearAll:disabled{display:none}
+.actions:not(:has(>button:not(:disabled))){display:none}
+details.bk summary{color:var(--ink);margin-top:0}
+#dockV{font-size:22px;letter-spacing:-.01em}
+.embed h1{font-size:26px}
+.embed .sub{display:none}
 </style>
 </head>
 <body>
@@ -167,6 +268,7 @@ details.bk[open] summary{margin-bottom:12px}
 <li>Read the result: Matches, Probably fine, or Count again.</li>
 <li>Tap Show the maths to check any number.</li>
 <li>Tap Save &amp; next to keep the result and move on.</li>
+<li>Items marked Count again can be recounted from Saved items. Saving the recount replaces the old result.</li>
 </ol>
 <p><strong>Chance it is just estimating error.</strong> You cannot see inside a pallet, so a small gap is often one layer holding a case more or less. High means the gap is small enough to be that. Low means it is probably a real difference.</p>
 <p><strong>Tolerance.</strong> Under the circle icon, pick Strict, Normal or Relaxed to decide how picky the result is.</p>
@@ -174,6 +276,7 @@ details.bk[open] summary{margin-bottom:12px}
 </section>
 
 <div class="cols"><div class="colA">
+<div class="banner" id="rcBanner" hidden><span>Recounting <b id="rcName"></b>. Saving replaces the old result.</span><button id="rcCancel">Cancel</button></div>
 <section class="card">
 <div class="field"><label for="sys">What the system says (total for this item)</label>
 <input id="sys" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*" placeholder="Quantity">
@@ -206,6 +309,7 @@ details.bk[open] summary{margin-bottom:12px}
 <section class="card">
 <h2>Saved items</h2>
 <div class="sumline" id="hsum"></div>
+<div class="chips" id="hfilt"><button data-f="all">All</button><button data-f="deep">To recount</button></div>
 <div id="hist"></div>
 <div class="actions" style="grid-template-columns:1fr 1fr"><button id="hcopy">Copy all</button><button id="hshare">Share</button></div>
 <button id="hclear" style="width:100%;margin-top:10px">Clear history</button>
@@ -214,7 +318,7 @@ details.bk[open] summary{margin-bottom:12px}
 <div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Undo</button></div>
 </div><div class="colB">
 <section class="card">
-<details class="bk"><summary>Backup and restore</summary>
+<details class="bk"><summary><span>Backup and restore</span><small id="bkNote"></small></summary>
 <div class="actions" style="margin-top:0;grid-template-columns:1fr 1fr"><button id="bk">Copy backup</button><button id="rs">Restore</button></div>
 <textarea id="bkbox" placeholder="To restore, paste a backup here, then tap Restore." spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
 <div class="hint">Saved items are stored only on this device. Copy a backup somewhere safe now and then.</div>
@@ -297,7 +401,7 @@ function buildPallets(){
 const newPallet=prev=>({pl:prev?prev.pl:"",ly:"",pa:"0"});
 el("addp").onclick=()=>{pallets.push(newPallet(pallets[pallets.length-1]));buildPallets();render();
  const ins=document.querySelectorAll(".pal");const last=ins[ins.length-1];last.scrollIntoView({behavior:SB,block:"center"})};
-function clearFields(){["sys","lab"].forEach(id=>el(id).value="");el("ppc").value="1";el("ipp").value="1";pallets=[newPallet()];showFields();buildPallets();render()}
+function clearFields(){replacing=null;hideRecount();["sys","lab"].forEach(id=>el(id).value="");el("ppc").value="1";el("ipp").value="1";pallets=[newPallet()];showFields();buildPallets();render()}
 
 function render(){
  const n=id=>el(id).value.trim()===""?null:Number(el(id).value);
@@ -340,6 +444,11 @@ function render(){
   add("diff",(diff<0?"Short by ":"Over by ")+fmt(Math.abs(diff))+" "+U+(pct!==null?" ("+Math.abs(pct).toFixed(1)+"%)":""));
   add("chance","Chance it\u2019s just estimating error: "+chance);
  }
+ if(v==="deep"){
+  const ratio=sys>0&&est>0?Math.max(est,sys)/Math.min(est,sys):0,near=Math.round(ratio);
+  if(near>=2&&Math.abs(ratio-near)/near<.04)add("tips","The gap is about "+near+"\u00d7. Check that the system number and your count use the same unit: cases, packs or items.");
+  add("tips","Before you recount, check other locations and top stock, pending receipts or transfers, and damaged or recalled product.");
+ }
  const det=document.createElement("details");
  const sm=document.createElement("summary");sm.textContent="Show the maths";
  const mm=document.createElement("div");mm.className="math";mm.textContent=mt.join("\n");
@@ -347,7 +456,7 @@ function render(){
  box.appendChild(wrap);
  last="System "+fmt(sys)+" "+U+" \u00b7 Found "+fmt(est)+" "+U+" \u00b7 Difference "+(diff===0?"none":sgn(diff)+" ("+spct(pct)+")")+" \u00b7 "+VLB[v]+"\n"+mt.join("\n");
  el("copy").disabled=false;
- cur={sys,est,diff,pct,lo,v,u:U,np,math:(np>1?pc.map(p=>fmt(p.cases)).join(" + ")+" = "+fmt(sumCases)+" cases":line[0])+(m!==1?" \u00d7 "+m:"")};
+ cur={sys,est,diff,pct,lo,v,u:U,np,ppc:Math.max(1,Number(el("ppc").value)||1),ipp:Math.max(1,Number(el("ipp").value)||1),math:(np>1?pc.map(p=>fmt(p.cases)).join(" + ")+" = "+fmt(sumCases)+" cases":line[0])+(m!==1?" \u00d7 "+m:"")};
  el("next").textContent="Save & next";
 }
 
@@ -359,7 +468,7 @@ el("tp").oninput=()=>{const v=Number(el("tp").value);if(el("tp").value!==""&&v>=
 el("tw").oninput=()=>{const v=Number(el("tw").value);if(el("tw").value!==""&&v>=0){tw=v;markPre();render();save()}};
 el("tl").oninput=()=>{const v=Number(el("tl").value);if(el("tl").value!==""&&v>=0){tl=v;markPre();render();save()}};
 function goNext(){clearFields();el("sys").focus();window.scrollTo({top:0,behavior:SB})}
-el("next").onclick=()=>{if(cur){hist.unshift({id:Date.now(),t:Date.now(),label:el("lab").value.trim(),...cur});if(hist.length>200)hist.length=200;renderHist();save()}goNext()};
+el("next").onclick=()=>{if(cur){if(replacing){const k=hist.findIndex(x=>x.id===replacing);if(k>=0)hist.splice(k,1)}hist.unshift({id:Date.now(),t:Date.now(),label:el("lab").value.trim(),...cur});if(hist.length>200)hist.length=200;renderHist();save()}goNext()};
 el("skip").onclick=goNext;
 async function copyText(t,btn,label){
  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}
@@ -374,7 +483,9 @@ function renderHist(){
  const n=hist.length,deep=hist.filter(h=>h.v==="deep").length;
  el("hsum").textContent=n?n+" saved \u00b7 "+(n-deep)+" fine \u00b7 "+deep+" to recount":"Items you save show up here.";
  el("hcopy").disabled=el("hclear").disabled=el("hshare").disabled=!n;
+ document.querySelectorAll("#hfilt button").forEach(b=>b.classList.toggle("on",b.dataset.f===hfilter));el("hfilt").style.display=n?"":"none";
  hist.forEach((h,i)=>{
+  if(hfilter==="deep"&&h.v!=="deep")return;
   const c=document.createElement("div");c.className="hi "+h.v;
   const t=document.createElement("div");t.className="h";
   const nm=document.createElement("div");nm.className="n";nm.textContent=h.label||"Item "+(n-i);
@@ -384,8 +495,12 @@ function renderHist(){
   const m=document.createElement("div");m.className="m";m.textContent=(h.np>1?h.np+" pallets \u00b7 ":"")+h.math+" \u00b7 "+new Date(h.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
   const x=document.createElement("button");x.className="x";x.textContent="Delete";
   x.onclick=()=>{const k=hist.indexOf(h);hist.splice(k,1);renderHist();save();toast("Deleted",()=>{hist.splice(k,0,h);renderHist();save()})};
-  c.append(t,d,m,x);box.appendChild(c);
+  const bar=document.createElement("div");bar.className="hbtns";
+  if(h.v!=="match"){const rc=document.createElement("button");rc.className="x rc";rc.textContent="Recount";rc.onclick=()=>startRecount(h);bar.appendChild(rc)}
+  bar.appendChild(x);
+  c.append(t,d,m,bar);box.appendChild(c);
  });
+ if(n&&!box.children.length){const e=document.createElement("div");e.className="sumline";e.textContent="Nothing to recount.";box.appendChild(e)}
  confirmClear=false;el("hclear").textContent="Clear history";
 }
 el("hclear").onclick=()=>{
@@ -395,7 +510,7 @@ el("hclear").onclick=()=>{
 el("hcopy").onclick=()=>copyText(histText(),el("hcopy"),"Copy all");
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.4.2";el("ver").textContent=VERSION;
+const VERSION="1.6.0";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -409,8 +524,8 @@ el("hshare").onclick=()=>doShare("Audit results",histText());
 const PRE={strict:[2,.5,.5],normal:[5,1,1],relaxed:[10,1.5,2]};
 function markPre(){document.querySelectorAll("#preSeg button").forEach(b=>{const p=PRE[b.dataset.p];b.classList.toggle("on",p[0]===tp&&p[1]===tl&&p[2]===tw)})}
 document.querySelectorAll("#preSeg button").forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];tp=p[0];tl=p[1];tw=p[2];el("tp").value=tp;el("tl").value=tl;el("tw").value=tw;markPre();render();save()});
-function cleanHist(a){return(Array.isArray(a)?a:[]).filter(h=>h&&typeof h==="object").slice(0,200).map(h=>({id:+h.id||Date.now(),t:+h.t||0,label:String(h.label||"").slice(0,80),sys:+h.sys,est:+h.est,diff:+h.diff,pct:h.pct===null||h.pct===undefined?null:+h.pct,lo:h.lo===null||h.lo===undefined?null:+h.lo,v:["match","close","deep"].includes(h.v)?h.v:"deep",u:["cases","packs","items"].includes(h.u)?h.u:"cases",np:Math.max(1,Math.round(+h.np||1)),math:String(h.math||"").slice(0,200)})).filter(h=>[h.sys,h.est].every(num0)&&Number.isFinite(h.diff)&&(h.pct===null||Number.isFinite(h.pct)))}
-el("bk").onclick=()=>copyText(JSON.stringify({app:"audit-check",v:1,hist}),el("bk"),"Copy backup");
+function cleanHist(a){return(Array.isArray(a)?a:[]).filter(h=>h&&typeof h==="object").slice(0,200).map(h=>({id:+h.id||Date.now(),t:+h.t||0,label:String(h.label||"").slice(0,80),sys:+h.sys,est:+h.est,diff:+h.diff,pct:h.pct===null||h.pct===undefined?null:+h.pct,lo:h.lo===null||h.lo===undefined?null:+h.lo,v:["match","close","deep"].includes(h.v)?h.v:"deep",u:["cases","packs","items"].includes(h.u)?h.u:"cases",np:Math.max(1,Math.round(+h.np||1)),ppc:Math.max(1,+h.ppc||1),ipp:Math.max(1,+h.ipp||1),math:String(h.math||"").slice(0,200)})).filter(h=>[h.sys,h.est].every(num0)&&Number.isFinite(h.diff)&&(h.pct===null||Number.isFinite(h.pct)))}
+el("bk").onclick=()=>{copyText(JSON.stringify({app:"audit-check",v:1,hist}),el("bk"),"Copy backup");stampBk()};
 el("rs").onclick=()=>{
  let ok=false;
  try{const o=JSON.parse(el("bkbox").value);
@@ -434,12 +549,13 @@ function doShare(title,text){try{if(window.AndroidApp&&window.AndroidApp.share){
  document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".step button"))e.preventDefault()});
 })();
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type="number"]'))setTimeout(()=>{try{t.select()}catch(_){}},0)});
-function getDraft(){try{return{sys:el("sys").value,lab:el("lab").value,ppc:el("ppc").value,ipp:el("ipp").value,pallets:pallets.map(p=>({pl:p.pl,ly:p.ly,pa:p.pa}))}}catch(e){return null}}
+function getDraft(){try{return{sys:el("sys").value,lab:el("lab").value,ppc:el("ppc").value,ipp:el("ipp").value,pallets:pallets.map(p=>({pl:p.pl,ly:p.ly,pa:p.pa})),rep:replacing}}catch(e){return null}}
 function restoreDraft(s){
  const d=s&&s.draft;if(!d||typeof d!=="object")return;
  const t=(v,def)=>v===undefined||v===null?def:String(v).slice(0,80);
  el("sys").value=t(d.sys,"");el("lab").value=t(d.lab,"");el("ppc").value=t(d.ppc,"1");el("ipp").value=t(d.ipp,"1");
  if(Array.isArray(d.pallets)&&d.pallets.length){pallets=d.pallets.slice(0,20).map(p=>({pl:t(p&&p.pl,""),ly:t(p&&p.ly,""),pa:t(p&&p.pa,"0")}))}
+ replacing=(d.rep&&hist.some(h=>h.id===d.rep))?d.rep:null;if(replacing)showRecount(hist.find(h=>h.id===replacing));
  showFields();buildPallets();render();
 }
 el("lab").addEventListener("input",()=>save());
@@ -453,13 +569,47 @@ function syncDock(){
 }
 {const r0=render;render=function(){r0();syncDock();save()}}
 el("dockNext").onclick=()=>el("next").click();
+function bkNote(){let t=0;try{t=+localStorage.getItem(BKK)||0}catch(e){}
+ const e=el("bkNote");if(!e)return;
+ if(!t){e.textContent="Not backed up";return}
+ const d=Math.floor((Date.now()-t)/864e5);e.textContent="Backed up "+(d<=0?"today":d===1?"yesterday":d+" days ago")}
+function stampBk(){try{localStorage.setItem(BKK,String(Date.now()))}catch(e){}bkNote()}
+const BKK="auc_bk";
+let replacing=null,hfilter="all";
+function showRecount(h){el("rcName").textContent=(h&&h.label)||"this item";el("rcBanner").hidden=false}
+function hideRecount(){const b=el("rcBanner");if(b)b.hidden=true}
+function startRecount(h){
+ clearFields();
+ unit=["cases","packs","items"].includes(h.u)?h.u:"cases";
+ el("sys").value=String(h.sys);el("lab").value=h.label||"";
+ el("ppc").value=String(h.ppc||1);el("ipp").value=String(h.ipp||1);
+ replacing=h.id;showRecount(h);showFields();buildPallets();render();
+ window.scrollTo({top:0,behavior:"smooth"});
+ const f=document.querySelector(".pal input");if(f)f.focus();
+}
+function applyHandoff(){
+ let h=null;try{h=JSON.parse(localStorage.getItem("qsc_handoff")||"null")}catch(e){}
+ if(!h)return;
+ try{localStorage.removeItem("qsc_handoff")}catch(e){}
+ if(!(Date.now()-(+h.t||0)<9e5))return;
+ const n=v=>String(Math.max(0,Number(v)||0)).slice(0,12);
+ clearFields();
+ el("lab").value=String(h.name||"").slice(0,80);
+ el("ppc").value=String(Math.max(1,Number(h.ppc)||1));el("ipp").value=String(Math.max(1,Number(h.ipp)||1));
+ pallets=[{pl:n(h.pl),ly:n(h.ly),pa:n(h.pa)}];
+ showFields();buildPallets();render();
+ try{el("sys").focus()}catch(e){}
+}
+window.addEventListener("storage",e=>{if(e.key==="qsc_handoff"&&e.newValue)applyHandoff()});
+document.querySelectorAll("#hfilt button").forEach(b=>b.onclick=()=>{hfilter=b.dataset.f;renderHist()});
+el("rcCancel").onclick=()=>clearFields();
 const EMB=document.documentElement.classList.contains("embed");
 function syncParent(){if(!EMB)return false;let q=null;try{q=JSON.parse(localStorage.getItem("qsc3")||"null")}catch(e){}if(!q)return false;let ch=false;
  if(["auto","light","dark"].includes(q.theme)&&q.theme!==theme){theme=q.theme;ch=true}
  if(ACC[q.accent]&&q.accent!==accent){accent=q.accent;ch=true}
  return ch}
 window.addEventListener("storage",e=>{if(e.key==="qsc3"&&syncParent())applyTheme()});
-load();syncParent();markPre();applyTheme();renderHist();
+load();syncParent();markPre();applyTheme();renderHist();applyHandoff();bkNote();
 </script>
 </body>
 </html>

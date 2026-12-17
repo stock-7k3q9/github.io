@@ -2,7 +2,7 @@
 
 # Stock Count Tools
 
-Two small web apps that speed up stock counting and auditing. They run in the browser, work offline once installed, and can be added to an phone home screen like a normal app. No account, no server, nothing uploaded.
+Two small web apps that speed up stock counting and auditing. They run in the browser, work offline once installed, and can be added to an iPhone home screen like a normal app. No account, no server, nothing uploaded.
 
 Use the **Count | Audit** bar at the top of either page to switch between them, so one home-screen icon covers both.
 
@@ -107,3 +107,17 @@ Upload changed files to the repository (same names replace the old ones). When y
 ## Privacy
 
 `privacy.html` is the privacy policy page. Both apps link to it from the footer. Fill in your contact email in that file before publishing the app in a store.
+
+
+## Workflow features
+
+- **Check against system:** on the Count page, this sends the current pallet (product name, cases per layer, layers, partial layer, pack sizes) to Audit Check so you only type the system number. In split view the Audit pane fills in beside Count.
+- **Recount:** in Audit Check, items marked Count again have a Recount button in Saved items. The form reopens with the system number and label filled in, and saving replaces the old result. Use the To recount filter to work through the list.
+- **Unit-mix-up hint:** when the gap between the system and your count is close to a whole multiple (2x, 6x, 12x), Audit Check suggests checking that both use the same unit.
+- **Autosave:** Audit Check keeps the item you are working on, including every pallet block, if the page closes or reloads.
+- **Backup reminder:** the Backup and restore row shows when you last copied a backup.
+
+
+## Design layer
+
+The look is set by one `<style id="v2">` block near the end of the `<head>` in `index.html` and `audit_check.html`. It holds the colours, type, spacing and component styles. Delete that block from both files to go back to the earlier look. Page structure changes (the collapsible Packaging row, the quieter tally buttons and the Compare to system button) are in the page markup.

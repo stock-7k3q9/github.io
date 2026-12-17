@@ -130,6 +130,100 @@ details.bk summary::-webkit-details-marker{display:none}
 details.bk summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .15s}
 details.bk[open] summary::after{transform:rotate(-135deg);margin-top:3px}
 details.bk[open] summary{margin-bottom:12px}
+details.bk summary small{font-weight:400;font-size:12px;color:var(--muted);margin-left:auto;margin-right:10px}
+@media(max-width:639px){#add{display:none}.actions:has(#add){grid-template-columns:1fr}}
+@media(min-width:720px) and (min-height:560px){body.split #add{display:none}body.split .actions:has(#add){grid-template-columns:1fr}}
+</style>
+<style id="v2">
+/* ===== Design layer v2: tokens, surfaces, controls =====
+   Remove this whole <style id="v2"> block to return to the previous look. */
+:root{--r-card:20px;--r-ctl:14px;--r-in:12px;--thumb:#fff;--shadow:0 1px 2px rgba(16,24,40,.06),0 0 0 1px rgba(16,24,40,.04)}
+:root[data-theme="dark"]{--thumb:#3B4758;--shadow:0 0 0 1px rgba(255,255,255,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--thumb:#3B4758;--shadow:0 0 0 1px rgba(255,255,255,.06)}}
+body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{padding-top:14px}
+
+/* header */
+.top{align-items:center;margin:2px 0 16px}
+h1{font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.025em;margin:0 0 4px}
+.sub{font-size:15px;line-height:1.35;margin:0}
+.gear{background:var(--sec);border:0;color:var(--ink);opacity:1;margin-top:0;width:40px;min-height:40px;height:40px}
+.gear[aria-expanded="true"],.gear[aria-pressed="true"]{background:color-mix(in srgb,var(--green) 20%,var(--sec));color:var(--green)}
+.nav{background:var(--sec);border:0;border-radius:13px;padding:3px;gap:2px;margin-bottom:16px}
+.nav a{padding:9px 8px;border-radius:10px;font-size:15px;font-weight:600;color:var(--muted)}
+.nav a.cur{background:var(--thumb);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+
+/* surfaces and type */
+.card{border:0;border-radius:var(--r-card);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+h2{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:0 0 14px}
+label{font-size:14px;font-weight:600;margin:0 0 7px}
+.hint{font-size:13px;margin-top:7px}
+.field{margin-bottom:16px}.field:last-child{margin-bottom:0}
+.notice{font-size:12px}
+
+/* controls */
+input{height:52px;border-radius:var(--r-in);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=text]{font-size:16px;font-weight:500}
+input::placeholder{font-weight:400;color:var(--muted);opacity:.9}
+input:focus,textarea:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 30%,transparent)}
+.step{grid-template-columns:52px 1fr 52px;gap:8px}
+.step button{min-height:52px;font-size:24px;font-weight:500;border:0;border-radius:var(--r-in)}
+button{border-radius:var(--r-ctl);border:0;min-height:50px;transition:transform .12s ease,opacity .12s ease}
+button:active{transform:scale(.98);opacity:.85}
+.primary{background:var(--green);color:var(--on)}
+.actions{gap:10px;margin-top:14px}
+.actions.quiet{margin-top:6px}
+.actions.quiet button,#skip{background:transparent;min-height:44px;color:var(--green)}
+.actions.quiet .danger{color:var(--danger)}
+#skip{color:var(--muted);width:100%;margin-top:6px}
+.linkbtn{background:transparent}
+.seg,.seg3{background:var(--sec);border-radius:13px;padding:3px;gap:2px}
+.seg button,.seg3 button{background:transparent;color:var(--muted);border:0;border-radius:10px;min-height:42px;font-size:14px}
+.seg button.on,.seg3 button.on{background:var(--thumb)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.sw button{border-radius:50%}
+
+/* count: result */
+.results{background:color-mix(in srgb,var(--green) 9%,var(--card));border:0;border-radius:16px;padding:18px}
+.biglabel{font-size:12px;font-weight:650;letter-spacing:.08em}
+.big{font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:6px 0 8px}
+.row{border-top:1px solid color-mix(in srgb,var(--green) 16%,transparent)}
+#toAudit{grid-column:1/-1;font-size:15px}
+@media(max-width:639px){.actions:has(#add){grid-template-columns:1fr 1fr}#toAudit{grid-column:auto}}
+@media(min-width:720px) and (min-height:560px){body.split .actions:has(#add){grid-template-columns:1fr 1fr}body.split #toAudit{grid-column:auto}}
+.item{padding:13px 0}
+.item button{background:transparent;color:var(--danger);min-height:40px}
+
+/* collapsible rows (packaging, backup) */
+details.bk summary{font-size:17px;font-weight:650;letter-spacing:-.01em;min-height:30px}
+details.bk summary small{font-size:14px;max-width:60%;text-align:right}
+details.bk[open] summary{margin-bottom:16px}
+
+/* running-total dock */
+.dock{background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:.5px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.dock .dv{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.dock button{border-radius:var(--r-ctl);min-height:52px}
+.toast{border-radius:14px;background:rgba(28,32,40,.96)}
+
+/* audit */
+.pal{border:0;background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 16px;margin:0 0 16px}
+.pal:last-of-type{border-bottom:0;padding-bottom:4px}
+.addp{border:1.5px dashed var(--fline);background:transparent;color:var(--green)}
+.res{border:0!important;border-radius:16px;padding:18px}
+.res.match{background:color-mix(in srgb,var(--ok) 11%,var(--card))}
+.res.close{background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+.res.deep{background:color-mix(in srgb,var(--danger) 11%,var(--card))}
+.verdict{font-size:32px;letter-spacing:-.02em}
+.hi{border:0;border-left:4px solid var(--muted);border-radius:14px;background:var(--sec);padding:12px 14px}
+.hi .x{background:transparent;padding:2px 6px}
+#hcopy:disabled,#hclear:disabled,#hshare:disabled,#copy:disabled{display:none}
+.actions:has(#copy:disabled){grid-template-columns:1fr}
+.banner{border:0;border-radius:14px}
+#copyAll:disabled,#shareAll:disabled,#csv:disabled,#clearAll:disabled{display:none}
+.actions:not(:has(>button:not(:disabled))){display:none}
+details.bk summary{color:var(--ink);margin-top:0}
+#dockV{font-size:22px;letter-spacing:-.01em}
+.embed h1{font-size:26px}
+.embed .sub{display:none}
 </style>
 </head>
 <body>
@@ -160,6 +254,7 @@ details.bk[open] summary{margin-bottom:12px}
 <li>Enter the packs per case and items per pack.</li>
 <li>Read the totals. The maths is shown under the count.</li>
 <li>Tap Add to tally to keep a running total.</li>
+<li>To compare a pallet with the system number, tap Compare to system. It sends the pallet to Audit Check.</li>
 </ol>
 <p><strong>Wide screens.</strong> On an unfolded phone or a tablet, Audit Check opens beside Count so you can use both without switching. Tap the split icon to turn this off.</p>
 <p><strong>Estimate only.</strong> It assumes every full layer holds the same number of cases. Count mixed, damaged or unusual pallets by hand.</p>
@@ -168,30 +263,28 @@ details.bk[open] summary{margin-bottom:12px}
 
 <div class="cols"><div class="colA">
 <section class="card">
+<div class="hd"><h2>Pallet</h2><button class="linkbtn" id="reset">Clear</button></div>
 <div class="field">
-<label for="product">Product name (optional)</label>
-<input id="product" type="text" placeholder="e.g. Paper towels, snack bars or bottled water" autocomplete="off" autocapitalize="sentences">
+<label for="product">Product (optional)</label>
+<input id="product" type="text" placeholder="e.g. Paper towels" autocomplete="off" autocapitalize="sentences">
 </div>
-</section>
-
-<section class="card">
-<div class="hd"><h2>1. Pallet layout</h2><button class="linkbtn" id="reset">Clear</button></div>
 <div class="field"><label for="perLayer">Cases on a full layer</label>
 <div class="step"><button data-s="perLayer" data-d="-1">&minus;</button><input id="perLayer" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="perLayer" data-d="1">+</button></div></div>
 <div class="field"><label for="layers">Number of full layers</label>
 <div class="step"><button data-s="layers" data-d="-1">&minus;</button><input id="layers" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="layers" data-d="1">+</button></div>
-<div class="hint">Do not include a partial layer here.</div></div>
+<div class="hint">Cases per layer (Ti) &times; layers high (Hi). Do not include a partial layer here.</div></div>
 <div class="field"><label for="partial">Cases on an extra partial layer</label>
 <div class="step"><button data-s="partial" data-d="-1">&minus;</button><input id="partial" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="partial" data-d="1">+</button></div></div>
 </section>
 
 <section class="card">
-<h2>2. Packaging</h2>
+<details id="pkgD" class="bk pk"><summary><span>Packaging</span><small id="pkgS">Sold as whole cases</small></summary>
 <div class="field"><label for="packsPerCase">Sellable packs per case</label>
 <div class="step"><button data-s="packsPerCase" data-d="-1">&minus;</button><input id="packsPerCase" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="packsPerCase" data-d="1">+</button></div></div>
 <div class="field"><label for="itemsPerPack">Individual items per pack</label>
 <div class="step"><button data-s="itemsPerPack" data-d="-1">&minus;</button><input id="itemsPerPack" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="itemsPerPack" data-d="1">+</button></div>
 <div class="hint">A joined 2-pack of jars = 2.</div></div>
+</details>
 </section>
 
 </div><div class="colB">
@@ -208,6 +301,7 @@ details.bk[open] summary{margin-bottom:12px}
 <div class="actions">
 <button class="primary" id="add">Add to tally</button>
 <button id="copy">Copy count</button>
+<button id="toAudit">Compare to system</button>
 </div>
 <p class="notice">Estimate only: assumes all full layers hold the same number of cases. Check unusual or mixed stacking before submitting an inventory count.</p>
 </section>
@@ -218,16 +312,13 @@ details.bk[open] summary{margin-bottom:12px}
 <h2>Tally</h2>
 <div id="log"></div>
 <div class="row" id="tallyRow" style="display:none"><span>Total across entries</span><strong id="tallyTotal"></strong></div>
-<div class="actions">
-<button id="copyAll">Copy tally</button>
-<button id="csv">Copy as CSV</button>
-</div>
-<div class="actions" style="margin-top:10px"><button id="shareAll">Share tally</button><button id="clearAll">Clear tally</button></div>
+<div class="actions"><button id="copyAll">Copy tally</button><button id="shareAll">Share tally</button></div>
+<div class="actions quiet"><button id="csv">Copy as CSV</button><button class="danger" id="clearAll">Clear tally</button></div>
 </section>
 
 </div><div class="colB">
 <section class="card">
-<details class="bk"><summary>Backup and restore</summary>
+<details class="bk"><summary><span>Backup and restore</span><small id="bkNote"></small></summary>
 <div class="actions" style="margin-top:0"><button id="bk">Copy backup</button><button id="rs">Restore</button></div>
 <textarea id="bkbox" placeholder="To restore, paste a backup here, then tap Restore." spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
 <div class="hint">Your tally is stored only on this device. Copy a backup somewhere safe now and then.</div>
@@ -357,7 +448,7 @@ el("clearAll").addEventListener("click",()=>{
 el("reset").addEventListener("click",()=>{F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("perLayer").focus()});
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.4.2";el("ver").textContent=VERSION;
+const VERSION="1.6.0";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -369,7 +460,7 @@ function tallyText(){return groups().map(g=>g.name+": "+unitParts(g.cases,g.pack
 if(!canShare){el("shareAll").style.display="none";el("shareAll").parentElement.style.gridTemplateColumns="1fr"}
 el("shareAll").onclick=()=>doShare("Stock tally",tallyText());
 function cleanLog(a){return(Array.isArray(a)?a:[]).filter(e=>e&&typeof e==="object").slice(0,500).map(e=>({name:String(e.name||"Product").slice(0,80),cases:+e.cases,packs:+e.packs,items:+e.items,t:+e.t||0})).filter(e=>num0(e.cases)&&num0(e.packs)&&num0(e.items))}
-el("bk").onclick=()=>copyText(JSON.stringify({app:"quick-stock-count",v:1,log}),el("bk"),"Copy backup");
+el("bk").onclick=()=>{copyText(JSON.stringify({app:"quick-stock-count",v:1,log}),el("bk"),"Copy backup");stampBk()};
 el("rs").onclick=()=>{
  let ok=false;
  try{const o=JSON.parse(el("bkbox").value);
@@ -394,17 +485,35 @@ function doShare(title,text){try{if(window.AndroidApp&&window.AndroidApp.share){
 })();
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type="number"]'))setTimeout(()=>{try{t.select()}catch(_){}},0)});
 function unitParts(c,p,i){const a=[fmt(c)+" cases"];if(p!==c)a.push(fmt(p)+" packs");if(i!==p)a.push(fmt(i)+" items");return a}
-function syncDock(){
+function syncPkg(){
+ const a=Number(el("packsPerCase").value)||1,b=Number(el("itemsPerPack").value)||1,p=[];
+ if(a!==1)p.push(a+" packs per case");if(b!==1)p.push(b+" items per pack");
+ el("pkgS").textContent=p.length?p.join(" \u00b7 "):"Sold as whole cases";
+}
+function openPkg(){if((Number(el("packsPerCase").value)||1)!==1||(Number(el("itemsPerPack").value)||1)!==1)el("pkgD").open=true}
+function syncDock(){syncPkg();
  el("dockN").textContent=el("caseTotal").textContent;
  const p=el("packTotal").textContent;
  const ok=p&&p!=="\u2014";
  const rows=[];if(ok){if(el("packTotal").closest(".row").style.display!=="none")rows.push(p+" packs");if(el("itemTotal").closest(".row").style.display!=="none")rows.push(el("itemTotal").textContent+" items")}
- el("dockS").textContent=ok?(rows.length?rows.join(" \u00b7 "):el("math").textContent):"Fill in the pallet layout";
+ el("dockS").textContent=ok?(rows.length?rows.join(" \u00b7 "):el("math").textContent.replace(/\s*=.*$/,"")):"Fill in the pallet layout";
 }
 {const c0=calc;calc=function(){const r=c0();syncDock();return r}}
 el("dockAdd").onclick=()=>{
  const ok=!!calc();el("add").click();
  if(ok){const b=el("dockAdd");b.textContent="Added";setTimeout(()=>b.textContent="Add to tally",1200)}
+};
+function bkNote(){let t=0;try{t=+localStorage.getItem(BKK)||0}catch(e){}
+ const e=el("bkNote");if(!e)return;
+ if(!t){e.textContent="Not backed up";return}
+ const d=Math.floor((Date.now()-t)/864e5);e.textContent="Backed up "+(d<=0?"today":d===1?"yesterday":d+" days ago")}
+function stampBk(){try{localStorage.setItem(BKK,String(Date.now()))}catch(e){}bkNote()}
+const BKK="qsc_bk";
+el("toAudit").onclick=()=>{
+ if(!calc()){el("perLayer").focus();return}
+ try{localStorage.setItem("qsc_handoff",JSON.stringify({t:Date.now(),name:el("product").value.trim(),pl:num("perLayer"),ly:num("layers"),pa:num("partial"),ppc:num("packsPerCase"),ipp:num("itemsPerPack")}))}catch(e){}
+ if(document.body.classList.contains("split")){const b=el("toAudit");b.textContent="Sent to Audit";setTimeout(()=>b.textContent="Compare to system",1400)}
+ else location.href="audit_check.html";
 };
 const SPK="qsc_split",wmq=matchMedia("(min-width:720px) and (min-height:560px)");
 let splitOn=true;try{splitOn=localStorage.getItem(SPK)!=="off"}catch(e){}
@@ -417,7 +526,7 @@ function applySplit(){
 }
 if(wmq.addEventListener)wmq.addEventListener("change",applySplit);
 el("sbtn").onclick=()=>{splitOn=!splitOn;try{localStorage.setItem(SPK,splitOn?"on":"off")}catch(e){}applySplit()};
-load();applyTheme();renderLog();calc();applySplit();
+load();applyTheme();renderLog();calc();applySplit();bkNote();openPkg();
 </script>
 </body>
 </html>
