@@ -231,8 +231,11 @@ details.bk[open] summary{margin-bottom:16px}
 details.bk summary{color:var(--ink);margin-top:0}
 #dockV{font-size:22px;letter-spacing:-.01em}
 .embed h1{font-size:26px}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}
+.scanbtn{min-height:52px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--green)}
 .embed .sub{display:none}
 </style>
+<script src="scan.js" defer></script>
 </head>
 <body>
 <main>
@@ -269,6 +272,7 @@ details.bk summary{color:var(--ink);margin-top:0}
 <li>Tap Show the maths to check any number.</li>
 <li>Tap Save &amp; next to keep the result and move on.</li>
 <li>Items marked Count again can be recounted from Saved items. Saving the recount replaces the old result.</li>
+<li>Tap the scan icon next to Label to read a barcode. Type a name once and the app remembers it. Scanning an item you already saved tells you.</li>
 </ol>
 <p><strong>Chance it is just estimating error.</strong> You cannot see inside a pallet, so a small gap is often one layer holding a case more or less. High means the gap is small enough to be that. Low means it is probably a real difference.</p>
 <p><strong>Tolerance.</strong> Under the circle icon, pick Strict, Normal or Relaxed to decide how picky the result is.</p>
@@ -282,7 +286,8 @@ details.bk summary{color:var(--ink);margin-top:0}
 <input id="sys" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*" placeholder="Quantity">
 <div class="seg3" id="unitSeg" style="margin-top:8px"><button data-u="cases">Cases</button><button data-u="packs">Packs</button><button data-u="items">Items</button></div></div>
 <div class="field"><label for="lab">Label (optional)</label>
-<input id="lab" class="txt" type="text" placeholder="Product name or item number" autocomplete="off"></div>
+<div class="inrow"><input id="lab" class="txt" type="text" placeholder="Product name or item number" autocomplete="off"><button class="scanbtn" id="scanBtn" type="button" aria-label="Scan a barcode" title="Scan a barcode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></button></div>
+<div class="hint" id="labNote" hidden></div></div>
 <div class="field" id="fppc"><label for="ppc">Packs per case</label>
 <div class="step"><button data-s="ppc" data-d="-1">&minus;</button><input id="ppc" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="ppc" data-d="1">+</button></div></div>
 <div class="field" id="fipp"><label for="ipp">Items per pack</label>
@@ -401,7 +406,7 @@ function buildPallets(){
 const newPallet=prev=>({pl:prev?prev.pl:"",ly:"",pa:"0"});
 el("addp").onclick=()=>{pallets.push(newPallet(pallets[pallets.length-1]));buildPallets();render();
  const ins=document.querySelectorAll(".pal");const last=ins[ins.length-1];last.scrollIntoView({behavior:SB,block:"center"})};
-function clearFields(){replacing=null;hideRecount();["sys","lab"].forEach(id=>el(id).value="");el("ppc").value="1";el("ipp").value="1";pallets=[newPallet()];showFields();buildPallets();render()}
+function clearFields(){replacing=null;scanCode="";labNote();hideRecount();["sys","lab"].forEach(id=>el(id).value="");el("ppc").value="1";el("ipp").value="1";pallets=[newPallet()];showFields();buildPallets();render()}
 
 function render(){
  const n=id=>el(id).value.trim()===""?null:Number(el(id).value);
@@ -468,7 +473,7 @@ el("tp").oninput=()=>{const v=Number(el("tp").value);if(el("tp").value!==""&&v>=
 el("tw").oninput=()=>{const v=Number(el("tw").value);if(el("tw").value!==""&&v>=0){tw=v;markPre();render();save()}};
 el("tl").oninput=()=>{const v=Number(el("tl").value);if(el("tl").value!==""&&v>=0){tl=v;markPre();render();save()}};
 function goNext(){clearFields();el("sys").focus();window.scrollTo({top:0,behavior:SB})}
-el("next").onclick=()=>{if(cur){if(replacing){const k=hist.findIndex(x=>x.id===replacing);if(k>=0)hist.splice(k,1)}hist.unshift({id:Date.now(),t:Date.now(),label:el("lab").value.trim(),...cur});if(hist.length>200)hist.length=200;renderHist();save()}goNext()};
+el("next").onclick=()=>{if(cur){if(replacing){const k=hist.findIndex(x=>x.id===replacing);if(k>=0)hist.splice(k,1)}if(scanCode&&window.StockScan)StockScan.saveName(scanCode,el("lab").value.trim());hist.unshift({id:Date.now(),t:Date.now(),label:el("lab").value.trim(),code:scanCode,...cur});if(hist.length>200)hist.length=200;renderHist();save()}goNext()};
 el("skip").onclick=goNext;
 async function copyText(t,btn,label){
  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}
@@ -510,7 +515,7 @@ el("hclear").onclick=()=>{
 el("hcopy").onclick=()=>copyText(histText(),el("hcopy"),"Copy all");
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.6.0";el("ver").textContent=VERSION;
+const VERSION="1.7.0";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -524,7 +529,7 @@ el("hshare").onclick=()=>doShare("Audit results",histText());
 const PRE={strict:[2,.5,.5],normal:[5,1,1],relaxed:[10,1.5,2]};
 function markPre(){document.querySelectorAll("#preSeg button").forEach(b=>{const p=PRE[b.dataset.p];b.classList.toggle("on",p[0]===tp&&p[1]===tl&&p[2]===tw)})}
 document.querySelectorAll("#preSeg button").forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];tp=p[0];tl=p[1];tw=p[2];el("tp").value=tp;el("tl").value=tl;el("tw").value=tw;markPre();render();save()});
-function cleanHist(a){return(Array.isArray(a)?a:[]).filter(h=>h&&typeof h==="object").slice(0,200).map(h=>({id:+h.id||Date.now(),t:+h.t||0,label:String(h.label||"").slice(0,80),sys:+h.sys,est:+h.est,diff:+h.diff,pct:h.pct===null||h.pct===undefined?null:+h.pct,lo:h.lo===null||h.lo===undefined?null:+h.lo,v:["match","close","deep"].includes(h.v)?h.v:"deep",u:["cases","packs","items"].includes(h.u)?h.u:"cases",np:Math.max(1,Math.round(+h.np||1)),ppc:Math.max(1,+h.ppc||1),ipp:Math.max(1,+h.ipp||1),math:String(h.math||"").slice(0,200)})).filter(h=>[h.sys,h.est].every(num0)&&Number.isFinite(h.diff)&&(h.pct===null||Number.isFinite(h.pct)))}
+function cleanHist(a){return(Array.isArray(a)?a:[]).filter(h=>h&&typeof h==="object").slice(0,200).map(h=>({id:+h.id||Date.now(),t:+h.t||0,label:String(h.label||"").slice(0,80),sys:+h.sys,est:+h.est,diff:+h.diff,pct:h.pct===null||h.pct===undefined?null:+h.pct,lo:h.lo===null||h.lo===undefined?null:+h.lo,v:["match","close","deep"].includes(h.v)?h.v:"deep",u:["cases","packs","items"].includes(h.u)?h.u:"cases",np:Math.max(1,Math.round(+h.np||1)),ppc:Math.max(1,+h.ppc||1),ipp:Math.max(1,+h.ipp||1),code:String(h.code||"").slice(0,40),math:String(h.math||"").slice(0,200)})).filter(h=>[h.sys,h.est].every(num0)&&Number.isFinite(h.diff)&&(h.pct===null||Number.isFinite(h.pct)))}
 el("bk").onclick=()=>{copyText(JSON.stringify({app:"audit-check",v:1,hist}),el("bk"),"Copy backup");stampBk()};
 el("rs").onclick=()=>{
  let ok=false;
@@ -549,14 +554,14 @@ function doShare(title,text){try{if(window.AndroidApp&&window.AndroidApp.share){
  document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".step button"))e.preventDefault()});
 })();
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type="number"]'))setTimeout(()=>{try{t.select()}catch(_){}},0)});
-function getDraft(){try{return{sys:el("sys").value,lab:el("lab").value,ppc:el("ppc").value,ipp:el("ipp").value,pallets:pallets.map(p=>({pl:p.pl,ly:p.ly,pa:p.pa})),rep:replacing}}catch(e){return null}}
+function getDraft(){try{return{sys:el("sys").value,lab:el("lab").value,ppc:el("ppc").value,ipp:el("ipp").value,pallets:pallets.map(p=>({pl:p.pl,ly:p.ly,pa:p.pa})),rep:replacing,code:scanCode}}catch(e){return null}}
 function restoreDraft(s){
  const d=s&&s.draft;if(!d||typeof d!=="object")return;
  const t=(v,def)=>v===undefined||v===null?def:String(v).slice(0,80);
  el("sys").value=t(d.sys,"");el("lab").value=t(d.lab,"");el("ppc").value=t(d.ppc,"1");el("ipp").value=t(d.ipp,"1");
  if(Array.isArray(d.pallets)&&d.pallets.length){pallets=d.pallets.slice(0,20).map(p=>({pl:t(p&&p.pl,""),ly:t(p&&p.ly,""),pa:t(p&&p.pa,"0")}))}
- replacing=(d.rep&&hist.some(h=>h.id===d.rep))?d.rep:null;if(replacing)showRecount(hist.find(h=>h.id===replacing));
- showFields();buildPallets();render();
+ scanCode=String(d.code||"").slice(0,40);replacing=(d.rep&&hist.some(h=>h.id===d.rep))?d.rep:null;if(replacing)showRecount(hist.find(h=>h.id===replacing));
+ showFields();buildPallets();render();labNote();
 }
 el("lab").addEventListener("input",()=>save());
 function syncDock(){
@@ -575,7 +580,7 @@ function bkNote(){let t=0;try{t=+localStorage.getItem(BKK)||0}catch(e){}
  const d=Math.floor((Date.now()-t)/864e5);e.textContent="Backed up "+(d<=0?"today":d===1?"yesterday":d+" days ago")}
 function stampBk(){try{localStorage.setItem(BKK,String(Date.now()))}catch(e){}bkNote()}
 const BKK="auc_bk";
-let replacing=null,hfilter="all";
+let replacing=null,hfilter="all",scanCode="";
 function showRecount(h){el("rcName").textContent=(h&&h.label)||"this item";el("rcBanner").hidden=false}
 function hideRecount(){const b=el("rcBanner");if(b)b.hidden=true}
 function startRecount(h){
@@ -583,7 +588,7 @@ function startRecount(h){
  unit=["cases","packs","items"].includes(h.u)?h.u:"cases";
  el("sys").value=String(h.sys);el("lab").value=h.label||"";
  el("ppc").value=String(h.ppc||1);el("ipp").value=String(h.ipp||1);
- replacing=h.id;showRecount(h);showFields();buildPallets();render();
+ scanCode=h.code||"";replacing=h.id;showRecount(h);showFields();buildPallets();render();labNote();
  window.scrollTo({top:0,behavior:"smooth"});
  const f=document.querySelector(".pal input");if(f)f.focus();
 }
@@ -594,15 +599,34 @@ function applyHandoff(){
  if(!(Date.now()-(+h.t||0)<9e5))return;
  const n=v=>String(Math.max(0,Number(v)||0)).slice(0,12);
  clearFields();
- el("lab").value=String(h.name||"").slice(0,80);
+ scanCode=String(h.code||"").slice(0,40);el("lab").value=String(h.name||"").slice(0,80);
  el("ppc").value=String(Math.max(1,Number(h.ppc)||1));el("ipp").value=String(Math.max(1,Number(h.ipp)||1));
  pallets=[{pl:n(h.pl),ly:n(h.ly),pa:n(h.pa)}];
- showFields();buildPallets();render();
+ showFields();buildPallets();render();labNote();
  try{el("sys").focus()}catch(e){}
 }
 window.addEventListener("storage",e=>{if(e.key==="qsc_handoff"&&e.newValue)applyHandoff()});
 document.querySelectorAll("#hfilt button").forEach(b=>b.onclick=()=>{hfilter=b.dataset.f;renderHist()});
 el("rcCancel").onclick=()=>clearFields();
+function labNote(){
+ const b=el("labNote");if(!b)return;
+ b.textContent="";b.hidden=true;
+ if(!scanCode)return;
+ const h=hist.find(x=>x.code===scanCode&&x.id!==replacing);if(!h)return;
+ const when=new Date(h.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+ const v={match:"Matches",close:"Probably fine",deep:"Count again"}[h.v]||"";
+ b.hidden=false;b.append(document.createTextNode("Already saved at "+when+(v?": "+v:"")+". "));
+ if(h.v!=="match"){const r=document.createElement("button");r.type="button";r.className="linkbtn";r.textContent="Recount";r.onclick=()=>startRecount(h);b.append(r)}
+}
+el("scanBtn").onclick=async()=>{
+ if(!window.StockScan)return;
+ const r=await StockScan.open();if(!r||!r.code)return;
+ const name=StockScan.lookup(r.code),l=el("lab");
+ scanCode=r.code;l.value=name||r.code;save();labNote();
+ StockScan.say(name?"Found "+name:"Scanned "+r.code+". Type a name and it will be remembered.");
+ setTimeout(()=>{if(!el("sys").value)el("sys").focus();else if(!name){l.focus();l.select()}},60);
+};
+el("lab").addEventListener("input",()=>{if(!el("lab").value.trim())scanCode="";labNote()});
 const EMB=document.documentElement.classList.contains("embed");
 function syncParent(){if(!EMB)return false;let q=null;try{q=JSON.parse(localStorage.getItem("qsc3")||"null")}catch(e){}if(!q)return false;let ch=false;
  if(["auto","light","dark"].includes(q.theme)&&q.theme!==theme){theme=q.theme;ch=true}

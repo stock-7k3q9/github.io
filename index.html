@@ -223,8 +223,11 @@ details.bk[open] summary{margin-bottom:16px}
 details.bk summary{color:var(--ink);margin-top:0}
 #dockV{font-size:22px;letter-spacing:-.01em}
 .embed h1{font-size:26px}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}
+.scanbtn{min-height:52px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--green)}
 .embed .sub{display:none}
 </style>
+<script src="scan.js" defer></script>
 </head>
 <body>
 <div class="wrap" id="wrap">
@@ -255,6 +258,7 @@ details.bk summary{color:var(--ink);margin-top:0}
 <li>Read the totals. The maths is shown under the count.</li>
 <li>Tap Add to tally to keep a running total.</li>
 <li>To compare a pallet with the system number, tap Compare to system. It sends the pallet to Audit Check.</li>
+<li>Tap the scan icon next to Product to read a barcode. Type a name once and the app remembers it for next time.</li>
 </ol>
 <p><strong>Wide screens.</strong> On an unfolded phone or a tablet, Audit Check opens beside Count so you can use both without switching. Tap the split icon to turn this off.</p>
 <p><strong>Estimate only.</strong> It assumes every full layer holds the same number of cases. Count mixed, damaged or unusual pallets by hand.</p>
@@ -266,7 +270,7 @@ details.bk summary{color:var(--ink);margin-top:0}
 <div class="hd"><h2>Pallet</h2><button class="linkbtn" id="reset">Clear</button></div>
 <div class="field">
 <label for="product">Product (optional)</label>
-<input id="product" type="text" placeholder="e.g. Paper towels" autocomplete="off" autocapitalize="sentences">
+<div class="inrow"><input id="product" type="text" placeholder="e.g. Paper towels" autocomplete="off" autocapitalize="sentences"><button class="scanbtn" id="scanBtn" type="button" aria-label="Scan a barcode" title="Scan a barcode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></button></div>
 </div>
 <div class="field"><label for="perLayer">Cases on a full layer</label>
 <div class="step"><button data-s="perLayer" data-d="-1">&minus;</button><input id="perLayer" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*"><button data-s="perLayer" data-d="1">+</button></div></div>
@@ -448,7 +452,7 @@ el("clearAll").addEventListener("click",()=>{
 el("reset").addEventListener("click",()=>{F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("perLayer").focus()});
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.6.0";el("ver").textContent=VERSION;
+const VERSION="1.7.0";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -511,10 +515,24 @@ function stampBk(){try{localStorage.setItem(BKK,String(Date.now()))}catch(e){}bk
 const BKK="qsc_bk";
 el("toAudit").onclick=()=>{
  if(!calc()){el("perLayer").focus();return}
- try{localStorage.setItem("qsc_handoff",JSON.stringify({t:Date.now(),name:el("product").value.trim(),pl:num("perLayer"),ly:num("layers"),pa:num("partial"),ppc:num("packsPerCase"),ipp:num("itemsPerPack")}))}catch(e){}
+ try{localStorage.setItem("qsc_handoff",JSON.stringify({t:Date.now(),name:el("product").value.trim(),pl:num("perLayer"),ly:num("layers"),pa:num("partial"),ppc:num("packsPerCase"),ipp:num("itemsPerPack"),code:scanCode}))}catch(e){}
  if(document.body.classList.contains("split")){const b=el("toAudit");b.textContent="Sent to Audit";setTimeout(()=>b.textContent="Compare to system",1400)}
  else location.href="audit_check.html";
 };
+let scanCode="";
+el("scanBtn").onclick=async()=>{
+ if(!window.StockScan)return;
+ const r=await StockScan.open();if(!r||!r.code)return;
+ const name=StockScan.lookup(r.code),p=el("product");
+ scanCode=r.code;p.value=name||r.code;p.dispatchEvent(new Event("input",{bubbles:true}));
+ StockScan.say(name?"Found "+name:"Scanned "+r.code+". Type a name and it will be remembered.");
+ setTimeout(()=>{if(name)el("perLayer").focus();else{p.focus();p.select()}},60);
+};
+el("product").addEventListener("input",()=>{if(!el("product").value.trim())scanCode=""});
+let addFrom=0;
+el("add").addEventListener("click",()=>{addFrom=log.length},true);
+el("add").addEventListener("click",()=>{if(log.length>addFrom){if(scanCode&&window.StockScan)StockScan.saveName(scanCode,el("product").value.trim());scanCode=""}});
+el("reset").addEventListener("click",()=>{scanCode=""});
 const SPK="qsc_split",wmq=matchMedia("(min-width:720px) and (min-height:560px)");
 let splitOn=true;try{splitOn=localStorage.getItem(SPK)!=="off"}catch(e){}
 function applySplit(){

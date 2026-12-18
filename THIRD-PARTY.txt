@@ -1,0 +1,7 @@
+Third-party software
+
+ZXing ("Zebra Crossing") for JavaScript, @zxing/library 0.21.3
+Used for reading barcodes (file: zxing.min.js).
+Copyright (c) ZXing authors. Licensed under the Apache License, Version 2.0.
+https://github.com/zxing-js/library
+https://www.apache.org/licenses/LICENSE-2.0

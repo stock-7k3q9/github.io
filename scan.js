@@ -1,0 +1,199 @@
+/* Barcode scanner shared by Count and Audit Check.
+   Uses the phone camera on this device. Nothing is recorded or uploaded.
+   Remembered item names are stored on this device only (localStorage "qsc_items"). */
+(function () {
+  "use strict";
+  var KEY = "qsc_items";
+
+  function readMap() {
+    try {
+      var m = JSON.parse(localStorage.getItem(KEY) || "{}");
+      return m && typeof m === "object" ? m : {};
+    } catch (e) { return {}; }
+  }
+  function lookup(code) {
+    var m = readMap();
+    return Object.prototype.hasOwnProperty.call(m, code) ? String(m[code]) : "";
+  }
+  function saveName(code, name) {
+    code = String(code || "").slice(0, 40);
+    name = String(name || "").trim().slice(0, 80);
+    if (!code || !name || name === code) return;
+    var m = readMap();
+    delete m[code];
+    m[code] = name; // re-adding moves it to the end, so the newest are kept
+    var keys = Object.keys(m);
+    if (keys.length > 500) keys.slice(0, keys.length - 500).forEach(function (k) { delete m[k]; });
+    try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {}
+  }
+
+  var css = ".scn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1000;background:#000;color:#fff;font:16px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
+    ".scn video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}" +
+    ".scn .bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 24px;background:linear-gradient(rgba(0,0,0,.65),transparent)}" +
+    ".scn button{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.2);border:0;border-radius:14px;min-height:46px;padding:0 18px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
+    ".scn button:active{opacity:.7}.scn button[hidden]{display:none}" +
+    ".scn .frame{position:absolute;left:50%;top:42%;width:min(84vw,560px);aspect-ratio:2.4/1;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.95);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}" +
+    ".scn .frame.off{display:none}" +
+    ".scn .bot{position:absolute;left:0;right:0;bottom:0;padding:32px 20px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.75))}" +
+    ".scn .msg{margin:0 auto 14px;max-width:420px}" +
+    ".scn-note{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(88vw,460px);background:rgba(28,32,40,.96);color:#fff;border-radius:14px;padding:11px 16px;font:15px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;z-index:999;text-align:center}";
+  var styled = false;
+  function addStyle() {
+    if (styled) return;
+    var s = document.createElement("style");
+    s.textContent = css;
+    document.head.appendChild(s);
+    styled = true;
+  }
+
+  var zxPromise = null;
+  function loadZX() {
+    if (window.ZXing) return Promise.resolve();
+    if (zxPromise) return zxPromise;
+    zxPromise = new Promise(function (res, rej) {
+      var s = document.createElement("script");
+      s.src = "zxing.min.js";
+      s.onload = function () { res(); };
+      s.onerror = function () { zxPromise = null; rej(new Error("load")); };
+      document.head.appendChild(s);
+    });
+    return zxPromise;
+  }
+
+  var noteTimer = 0;
+  function say(text) {
+    addStyle();
+    var old = document.querySelector(".scn-note");
+    if (old) old.remove();
+    var n = document.createElement("div");
+    n.className = "scn-note";
+    n.setAttribute("role", "status");
+    n.textContent = text;
+    document.body.appendChild(n);
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { n.remove(); }, 3200);
+  }
+
+  // Resolves with {code, format}, or null if the person cancels or the camera cannot be used.
+  function open() {
+    addStyle();
+    return new Promise(function (resolve) {
+      var prevFocus = document.activeElement;
+      var ov = document.createElement("div");
+      ov.className = "scn";
+      ov.setAttribute("role", "dialog");
+      ov.setAttribute("aria-modal", "true");
+      ov.setAttribute("aria-label", "Scan a barcode");
+      ov.innerHTML =
+        '<video playsinline muted autoplay></video>' +
+        '<div class="frame"></div>' +
+        '<div class="bar"><button type="button" class="cx">Cancel</button><button type="button" class="tc" hidden>Light</button></div>' +
+        '<div class="bot"><p class="msg" role="status">Starting the camera\u2026</p><button type="button" class="mn">Type it instead</button></div>';
+      document.body.appendChild(ov);
+      var video = ov.querySelector("video"), frame = ov.querySelector(".frame"),
+          msg = ov.querySelector(".msg"), cx = ov.querySelector(".cx"),
+          tc = ov.querySelector(".tc"), mn = ov.querySelector(".mn");
+      var done = false, timer = 0, torchOn = false;
+
+      function cleanup() {
+        clearTimeout(timer);
+        try {
+          var st = video.srcObject;
+          if (st) st.getTracks().forEach(function (t) { t.stop(); });
+        } catch (e) {}
+        document.removeEventListener("keydown", onKey);
+        ov.remove();
+        try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) {}
+      }
+      function finish(val) {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(val);
+      }
+      function fail(text) {
+        frame.className = "frame off";
+        msg.textContent = text;
+        mn.textContent = "Close";
+        tc.hidden = true;
+      }
+      function onKey(e) { if (e.key === "Escape") finish(null); }
+      document.addEventListener("keydown", onKey);
+      cx.onclick = function () { finish(null); };
+      mn.onclick = function () { finish(null); };
+      try { cx.focus(); } catch (e) {}
+
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+        fail("This device cannot use the camera here. Type the number instead.");
+        return;
+      }
+
+      loadZX().then(function () {
+        if (done) return;
+        var Z = window.ZXing, F = Z.BarcodeFormat, hints = new Map();
+        hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,
+          [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF, F.QR_CODE, F.DATA_MATRIX]);
+        hints.set(Z.DecodeHintType.TRY_HARDER, true);
+        var mfr = new Z.MultiFormatReader();
+        var canvas = document.createElement("canvas");
+        var ctx = canvas.getContext("2d", { willReadFrequently: true });
+        return navigator.mediaDevices.getUserMedia(
+          { audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } }
+        ).then(function (stream) {
+          if (done) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+          video.srcObject = stream;
+          return Promise.resolve(video.play()).catch(function () {}).then(function () {
+            if (done) return;
+            msg.textContent = "Point the camera at the barcode";
+            try {
+              var tr = stream.getVideoTracks()[0];
+              var caps = tr && tr.getCapabilities ? tr.getCapabilities() : {};
+              if (caps && caps.torch) {
+                tc.hidden = false;
+                tc.onclick = function () {
+                  torchOn = !torchOn;
+                  tr.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function () { torchOn = !torchOn; });
+                  tc.textContent = torchOn ? "Light off" : "Light";
+                };
+              }
+            } catch (e) {}
+            // Read a frame about eight times a second until a code is found.
+            (function tick() {
+              if (done) return;
+              try {
+                var vw = video.videoWidth, vh = video.videoHeight;
+                if (vw && vh) {
+                  var sc = Math.min(1, 1280 / Math.max(vw, vh));
+                  canvas.width = Math.round(vw * sc);
+                  canvas.height = Math.round(vh * sc);
+                  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                  var bmp = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
+                  var res = mfr.decode(bmp, hints);
+                  if (res && !done) {
+                    try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+                    finish({ code: String(res.getText()).trim(), format: F[res.getBarcodeFormat()] });
+                    return;
+                  }
+                }
+              } catch (e) { /* nothing readable in this frame yet */ }
+              timer = setTimeout(tick, 120);
+            })();
+          });
+        });
+      }).catch(function (e) {
+        var n = e && e.name;
+        if (n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError") {
+          fail("Camera access is off. Allow the camera for this app in your phone's settings, or type the number instead.");
+        } else if (n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError") {
+          fail("No camera was found. Type the number instead.");
+        } else if (e && e.message === "load") {
+          fail("The scanner could not load. Connect to the internet once, then try again.");
+        } else {
+          fail("The camera could not start. Type the number instead.");
+        }
+      });
+    });
+  }
+
+  window.StockScan = { open: open, lookup: lookup, saveName: saveName, say: say };
+})();

@@ -121,3 +121,12 @@ Upload changed files to the repository (same names replace the old ones). When y
 ## Design layer
 
 The look is set by one `<style id="v2">` block near the end of the `<head>` in `index.html` and `audit_check.html`. It holds the colours, type, spacing and component styles. Delete that block from both files to go back to the earlier look. Page structure changes (the collapsible Packaging row, the quieter tally buttons and the Compare to system button) are in the page markup.
+
+
+## Barcode scanning
+
+- The scan icon next to Product (Count) and Label (Audit Check) opens the camera and reads EAN, UPC, Code 128, Code 39, ITF (case labels), QR and Data Matrix codes. Everything is read on the device.
+- The first time you scan an item, type a name. The app remembers it, so the next scan fills the name in. Names are stored on the device only.
+- In Audit Check, scanning an item you already saved this session tells you, with a Recount button if it was marked Count again.
+- `scan.js` is the scanner and `zxing.min.js` is the open-source reading library (ZXing, Apache 2.0). Both are cached for offline use. Upload both files along with the pages.
+- The Android app needs the camera permission (included in the update).
