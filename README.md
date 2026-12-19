@@ -135,3 +135,8 @@ The look is set by one `<style id="v2">` block near the end of the `<head>` in `
 ## Entry layout
 
 On phones the pallet numbers sit in one row (cases per layer, full layers, partial layer) and the result summary lives in the bottom bar, so there is much less scrolling. Typing is the fast path: the keypad's Next key moves to the next field, and Done on the last one closes the keyboard. Display options has an Entry layout switch (Compact or Roomy). Roomy brings back the stacked fields with the plus and minus buttons. Wide screens always use the roomy layout.
+
+
+## Managing saved item names
+
+Display options (the half-moon button) has a Saved item names list. You can search it, edit a name, delete one, or delete them all. The names are also included in Copy backup and brought back by Restore. To change a name while working, scan the item, edit the name in the field, then Save and next (Audit) or Add to tally (Count).

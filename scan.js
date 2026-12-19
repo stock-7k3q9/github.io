@@ -15,6 +15,28 @@
     var m = readMap();
     return Object.prototype.hasOwnProperty.call(m, code) ? String(m[code]) : "";
   }
+  function writeMap(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} }
+  function has(m, k) { return Object.prototype.hasOwnProperty.call(m, k); }
+  function remove(code) { var m = readMap(); delete m[code]; writeMap(m); }
+  function rename(code, name) {
+    name = String(name || "").trim().slice(0, 80);
+    var m = readMap();
+    if (!code || !name || !has(m, code)) return false;
+    m[code] = name; writeMap(m); return true;
+  }
+  function clearAll() { try { localStorage.removeItem(KEY); } catch (e) {} }
+  // Used when restoring a backup: names in the backup win over names already here.
+  function merge(obj) {
+    if (!obj || typeof obj !== "object") return;
+    var m = readMap();
+    Object.keys(obj).slice(0, 500).forEach(function (k) {
+      var code = String(k).slice(0, 40), v = String(obj[k] == null ? "" : obj[k]).trim().slice(0, 80);
+      if (code && v) { delete m[code]; m[code] = v; }
+    });
+    var keys = Object.keys(m);
+    if (keys.length > 500) keys.slice(0, keys.length - 500).forEach(function (k) { delete m[k]; });
+    writeMap(m);
+  }
   function saveName(code, name) {
     code = String(code || "").slice(0, 40);
     name = String(name || "").trim().slice(0, 80);
@@ -27,7 +49,15 @@
     try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {}
   }
 
-  var css = ".scn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1000;background:#000;color:#fff;font:16px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
+  var css = ".nm-head{font-size:13px;color:var(--muted);margin:0 0 8px}" +
+    ".nm-search{width:100%;height:44px;font-size:16px;font-weight:400;margin:0 0 6px}" +
+    ".nm-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}" +
+    ".nm-t{flex:1;min-width:0}.nm-t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    ".nm-t small{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}" +
+    ".nm-row input{flex:1;min-width:0;height:44px;font-size:16px;font-weight:500}" +
+    ".nm-b{display:flex;gap:6px;flex:none}.nm-b button{min-height:40px;padding:0 12px;font-size:14px}.nm-b .nm-d{color:var(--danger)}" +
+    ".nm-all{width:100%;margin-top:8px;min-height:44px;background:transparent;color:var(--danger)}" +
+    ".scn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1000;background:#000;color:#fff;font:16px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
     ".scn video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}" +
     ".scn .bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 24px;background:linear-gradient(rgba(0,0,0,.65),transparent)}" +
     ".scn button{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.2);border:0;border-radius:14px;min-height:46px;padding:0 18px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
@@ -195,7 +225,73 @@
     });
   }
 
-  window.StockScan = { open: open, lookup: lookup, saveName: saveName, say: say };
+  // ---- Saved item names: view, rename, delete ----
+  var filterText = "", editing = "", armed = "", armTimer = 0;
+  function renderNames() {
+    var box = document.getElementById("namesBox");
+    if (!box) return;
+    addStyle();
+    var m = readMap(), codes = Object.keys(m).reverse();
+    box.textContent = "";
+    var head = document.createElement("div");
+    head.className = "nm-head";
+    head.textContent = codes.length ? codes.length + " saved. Scan an item, change its name, and save to update it." : "None yet. Scan a barcode and give it a name.";
+    box.appendChild(head);
+    if (!codes.length) return;
+    if (codes.length > 6) {
+      var q = document.createElement("input");
+      q.type = "search"; q.className = "nm-search"; q.placeholder = "Search names or numbers"; q.value = filterText;
+      q.setAttribute("aria-label", "Search saved names");
+      q.addEventListener("input", function () { filterText = q.value; renderNames(); var n = document.querySelector(".nm-search"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+      box.appendChild(q);
+    }
+    var f = filterText.trim().toLowerCase();
+    codes.filter(function (c) { return !f || c.toLowerCase().indexOf(f) >= 0 || String(m[c]).toLowerCase().indexOf(f) >= 0; }).forEach(function (c) {
+      var row = document.createElement("div"); row.className = "nm-row";
+      var t = document.createElement("div"); t.className = "nm-t";
+      var b = document.createElement("div"); b.className = "nm-b";
+      if (editing === c) {
+        var inp = document.createElement("input");
+        inp.type = "text"; inp.value = m[c]; inp.setAttribute("aria-label", "Name for " + c); inp.maxLength = 80;
+        row.appendChild(inp);
+        var sv = document.createElement("button"); sv.type = "button"; sv.textContent = "Save"; sv.className = "primary";
+        var cn = document.createElement("button"); cn.type = "button"; cn.textContent = "Cancel";
+        sv.onclick = function () { if (rename(c, inp.value)) { editing = ""; renderNames(); } };
+        cn.onclick = function () { editing = ""; renderNames(); };
+        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") sv.click(); if (e.key === "Escape") cn.click(); });
+        b.append(sv, cn); row.appendChild(b); box.appendChild(row);
+        setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 0);
+        return;
+      }
+      var nm = document.createElement("b"); nm.textContent = m[c];
+      var cd = document.createElement("small"); cd.textContent = c;
+      t.append(nm, cd);
+      var ed = document.createElement("button"); ed.type = "button"; ed.textContent = "Edit";
+      var dl = document.createElement("button"); dl.type = "button"; dl.className = "nm-d"; dl.textContent = armed === c ? "Sure?" : "Delete";
+      ed.onclick = function () { editing = c; armed = ""; renderNames(); };
+      dl.onclick = function () {
+        if (armed === c) { armed = ""; remove(c); renderNames(); return; }
+        armed = c; renderNames(); clearTimeout(armTimer);
+        armTimer = setTimeout(function () { armed = ""; renderNames(); }, 2500);
+      };
+      b.append(ed, dl); row.append(t, b); box.appendChild(row);
+    });
+    var all = document.createElement("button");
+    all.type = "button"; all.className = "nm-all"; all.textContent = armed === "*" ? "Tap again to delete all names" : "Delete all saved names";
+    all.onclick = function () {
+      if (armed === "*") { armed = ""; clearAll(); renderNames(); return; }
+      armed = "*"; renderNames(); clearTimeout(armTimer);
+      armTimer = setTimeout(function () { armed = ""; renderNames(); }, 3000);
+    };
+    box.appendChild(all);
+  }
+  function allNames() { return readMap(); }
+  window.addEventListener("storage", function (e) { if (e.key === KEY) renderNames(); });
+  var g = document.getElementById("gear");
+  if (g) g.addEventListener("click", function () { setTimeout(renderNames, 0); });
+  renderNames();
+
+  window.StockScan = { open: open, lookup: lookup, saveName: saveName, say: say, all: allNames, merge: merge, remove: remove, rename: rename, clear: clearAll, render: renderNames };
 })();
 
 

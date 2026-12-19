@@ -290,6 +290,8 @@ html[data-density="compact"] .card:has(#copy) .actions{margin-top:0}
 <div class="field" style="margin-top:12px"><label for="tw">Layer wobble (cases)</label>
 <input id="tw" type="number" min="0" step="0.5" inputmode="decimal">
 <div class="hint">How many cases each layer could be off by when you cannot see inside the pallet. Usually 1.</div></div>
+<label class="ld" style="margin-top:14px">Saved item names</label>
+<div id="namesBox"></div>
 </section>
 
 <section class="card opts help" id="help">
@@ -545,7 +547,7 @@ el("hclear").onclick=()=>{
 el("hcopy").onclick=()=>copyText(histText(),el("hcopy"),"Copy all");
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.8.0";el("ver").textContent=VERSION;
+const VERSION="1.9.0";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -560,11 +562,11 @@ const PRE={strict:[2,.5,.5],normal:[5,1,1],relaxed:[10,1.5,2]};
 function markPre(){document.querySelectorAll("#preSeg button").forEach(b=>{const p=PRE[b.dataset.p];b.classList.toggle("on",p[0]===tp&&p[1]===tl&&p[2]===tw)})}
 document.querySelectorAll("#preSeg button").forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];tp=p[0];tl=p[1];tw=p[2];el("tp").value=tp;el("tl").value=tl;el("tw").value=tw;markPre();render();save()});
 function cleanHist(a){return(Array.isArray(a)?a:[]).filter(h=>h&&typeof h==="object").slice(0,200).map(h=>({id:+h.id||Date.now(),t:+h.t||0,label:String(h.label||"").slice(0,80),sys:+h.sys,est:+h.est,diff:+h.diff,pct:h.pct===null||h.pct===undefined?null:+h.pct,lo:h.lo===null||h.lo===undefined?null:+h.lo,v:["match","close","deep"].includes(h.v)?h.v:"deep",u:["cases","packs","items"].includes(h.u)?h.u:"cases",np:Math.max(1,Math.round(+h.np||1)),ppc:Math.max(1,+h.ppc||1),ipp:Math.max(1,+h.ipp||1),code:String(h.code||"").slice(0,40),math:String(h.math||"").slice(0,200)})).filter(h=>[h.sys,h.est].every(num0)&&Number.isFinite(h.diff)&&(h.pct===null||Number.isFinite(h.pct)))}
-el("bk").onclick=()=>{copyText(JSON.stringify({app:"audit-check",v:1,hist}),el("bk"),"Copy backup");stampBk()};
+el("bk").onclick=()=>{copyText(JSON.stringify({app:"audit-check",v:1,hist,names:(window.StockScan?StockScan.all():{})}),el("bk"),"Copy backup");stampBk()};
 el("rs").onclick=()=>{
  let ok=false;
  try{const o=JSON.parse(el("bkbox").value);
-  if(o&&o.app==="audit-check"&&Array.isArray(o.hist)){const nh=cleanHist(o.hist);
+  if(o&&o.app==="audit-check"&&Array.isArray(o.hist)){const nh=cleanHist(o.hist);if(o.names&&window.StockScan)StockScan.merge(o.names);
    if(nh.length||!o.hist.length){const old=hist;hist=nh;renderHist();save();el("bkbox").value="";ok=true;toast("Backup restored",()=>{hist=old;renderHist();save()})}}
  }catch(e){}
  el("rs").textContent=ok?"Restored":"Not a valid backup";setTimeout(()=>el("rs").textContent="Restore",1800);
@@ -653,7 +655,7 @@ el("scanBtn").onclick=async()=>{
  const r=await StockScan.open();if(!r||!r.code)return;
  const name=StockScan.lookup(r.code),l=el("lab");
  scanCode=r.code;l.value=name||r.code;save();labNote();
- StockScan.say(name?"Found "+name:"Scanned "+r.code+". Type a name and it will be remembered.");
+ StockScan.say(name?"Found "+name+" (edit it to rename)":"Scanned "+r.code+". Type a name and it will be remembered.");
  setTimeout(()=>{if(!el("sys").value)el("sys").focus();else if(!name){l.focus();l.select()}},60);
 };
 el("lab").addEventListener("input",()=>{if(!el("lab").value.trim())scanCode="";labNote()});

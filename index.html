@@ -302,6 +302,8 @@ html[data-density="compact"] body.split .card:has(#copy) .actions{margin-top:0}
 <div class="sw" id="sw"></div>
 <label class="ld">Entry layout</label>
 <div class="seg" id="denSeg"><button data-d="compact">Compact</button><button data-d="roomy">Roomy</button></div>
+<label class="ld">Saved item names</label>
+<div id="namesBox"></div>
 </section>
 
 <section class="card opts help" id="help">
@@ -511,7 +513,7 @@ el("clearAll").addEventListener("click",()=>{
 el("reset").addEventListener("click",()=>{F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("perLayer").focus()});
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.8.0";el("ver").textContent=VERSION;
+const VERSION="1.9.0";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -523,11 +525,11 @@ function tallyText(){return groups().map(g=>g.name+": "+unitParts(g.cases,g.pack
 if(!canShare){el("shareAll").style.display="none";el("shareAll").parentElement.style.gridTemplateColumns="1fr"}
 el("shareAll").onclick=()=>doShare("Stock tally",tallyText());
 function cleanLog(a){return(Array.isArray(a)?a:[]).filter(e=>e&&typeof e==="object").slice(0,500).map(e=>({name:String(e.name||"Product").slice(0,80),cases:+e.cases,packs:+e.packs,items:+e.items,t:+e.t||0})).filter(e=>num0(e.cases)&&num0(e.packs)&&num0(e.items))}
-el("bk").onclick=()=>{copyText(JSON.stringify({app:"quick-stock-count",v:1,log}),el("bk"),"Copy backup");stampBk()};
+el("bk").onclick=()=>{copyText(JSON.stringify({app:"quick-stock-count",v:1,log,names:(window.StockScan?StockScan.all():{})}),el("bk"),"Copy backup");stampBk()};
 el("rs").onclick=()=>{
  let ok=false;
  try{const o=JSON.parse(el("bkbox").value);
-  if(o&&o.app==="quick-stock-count"&&Array.isArray(o.log)){const nl=cleanLog(o.log);
+  if(o&&o.app==="quick-stock-count"&&Array.isArray(o.log)){const nl=cleanLog(o.log);if(o.names&&window.StockScan)StockScan.merge(o.names);
    if(nl.length||!o.log.length){const old=log;log=nl;renderLog();save();el("bkbox").value="";ok=true;toast("Backup restored",()=>{log=old;renderLog();save()})}}
  }catch(e){}
  el("rs").textContent=ok?"Restored":"Not a valid backup";setTimeout(()=>el("rs").textContent="Restore",1800);
@@ -584,7 +586,7 @@ el("scanBtn").onclick=async()=>{
  const r=await StockScan.open();if(!r||!r.code)return;
  const name=StockScan.lookup(r.code),p=el("product");
  scanCode=r.code;p.value=name||r.code;p.dispatchEvent(new Event("input",{bubbles:true}));
- StockScan.say(name?"Found "+name:"Scanned "+r.code+". Type a name and it will be remembered.");
+ StockScan.say(name?"Found "+name+" (edit it to rename)":"Scanned "+r.code+". Type a name and it will be remembered.");
  setTimeout(()=>{if(name)el("perLayer").focus();else{p.focus();p.select()}},60);
 };
 el("product").addEventListener("input",()=>{if(!el("product").value.trim())scanCode=""});
