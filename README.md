@@ -130,3 +130,8 @@ The look is set by one `<style id="v2">` block near the end of the `<head>` in `
 - In Audit Check, scanning an item you already saved this session tells you, with a Recount button if it was marked Count again.
 - `scan.js` is the scanner and `zxing.min.js` is the open-source reading library (ZXing, Apache 2.0). Both are cached for offline use. Upload both files along with the pages.
 - The Android app needs the camera permission (included in the update).
+
+
+## Entry layout
+
+On phones the pallet numbers sit in one row (cases per layer, full layers, partial layer) and the result summary lives in the bottom bar, so there is much less scrolling. Typing is the fast path: the keypad's Next key moves to the next field, and Done on the last one closes the keyboard. Display options has an Entry layout switch (Compact or Roomy). Roomy brings back the stacked fields with the plus and minus buttons. Wide screens always use the roomy layout.

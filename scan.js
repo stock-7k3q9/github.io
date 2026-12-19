@@ -197,3 +197,53 @@
 
   window.StockScan = { open: open, lookup: lookup, saveName: saveName, say: say };
 })();
+
+
+/* Shared interface helpers: entry layout switch and keyboard flow. */
+(function () {
+  "use strict";
+  var DK = "qsc_density";
+  function get() { try { return localStorage.getItem(DK) === "roomy" ? "roomy" : "compact"; } catch (e) { return "compact"; } }
+  function apply() {
+    var d = get();
+    document.documentElement.setAttribute("data-density", d);
+    document.querySelectorAll("#denSeg button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-d") === d); });
+  }
+  document.querySelectorAll("#denSeg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      try { localStorage.setItem(DK, b.getAttribute("data-d")); } catch (e) {}
+      apply();
+    });
+  });
+  window.addEventListener("storage", function (e) { if (e.key === DK) apply(); });
+  apply();
+
+  // Enter or Next moves to the next number field; on the last one the keyboard closes.
+  function nums() {
+    return Array.prototype.filter.call(document.querySelectorAll('main input[type="number"]'), function (i) {
+      var d = i.closest("details");
+      return i.offsetParent !== null && !i.disabled && !i.readOnly && !i.closest(".opts") && !(d && !d.open);
+    });
+  }
+  document.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (!(t && t.matches && t.matches('main input[type="number"]') && !t.closest(".opts"))) return;
+    var a = nums();
+    t.enterKeyHint = a.indexOf(t) < a.length - 1 ? "next" : "done";
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var t = e.target;
+    if (!(t && t.matches)) return;
+    var a = nums();
+    if (t.matches('main input[type="number"]') && !t.closest(".opts")) {
+      var k = a.indexOf(t);
+      if (k < 0) return;
+      e.preventDefault();
+      if (k < a.length - 1) a[k + 1].focus(); else t.blur();
+    } else if (t.id === "product" || t.id === "lab") {
+      var nxt = a.filter(function (i) { return t.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING; })[0];
+      if (nxt) { e.preventDefault(); nxt.focus(); }
+    }
+  });
+})();
