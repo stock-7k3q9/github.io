@@ -277,7 +277,7 @@ html[data-density="compact"] .card:has(#copy) .actions{margin-top:0}
 }
 </style>
 <script>try{document.documentElement.setAttribute("data-density",localStorage.getItem("qsc_density")==="roomy"?"roomy":"compact")}catch(e){document.documentElement.setAttribute("data-density","compact")}</script>
-<script src="scan.js" defer></script>
+<script src="scan.js?v=1.10.1" defer></script>
 </head>
 <body>
 <main>
@@ -296,6 +296,7 @@ html[data-density="compact"] .card:has(#copy) .actions{margin-top:0}
 <div class="seg" id="denSeg"><button data-d="compact">Compact</button><button data-d="roomy">Roomy</button></div>
 <label class="ld">Number entry</label>
 <div class="seg" id="kpSeg"><button data-k="app">App keypad</button><button data-k="system">Phone keyboard</button></div>
+<div class="hint" id="kpStat"></div>
 <label>Tolerance</label>
 <div class="seg3" id="preSeg" style="margin-bottom:14px"><button data-p="strict">Strict</button><button data-p="normal">Normal</button><button data-p="relaxed">Relaxed</button></div>
 <label>Custom: count again only if off by more than BOTH</label>
@@ -563,7 +564,7 @@ el("hclear").onclick=()=>{
 el("hcopy").onclick=()=>copyText(histText(),el("hcopy"),"Copy all");
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.10.0";el("ver").textContent=VERSION;
+const VERSION="1.10.1";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});

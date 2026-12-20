@@ -318,7 +318,7 @@
   function nums() {
     return Array.prototype.filter.call(document.querySelectorAll('main input[type="number"]'), function (i) {
       var d = i.closest("details");
-      return i.offsetParent !== null && !i.disabled && !i.readOnly && !i.closest(".opts") && !(d && !d.open);
+      return i.offsetParent !== null && !i.disabled && (!i.readOnly || i.dataset.pad === "1") && !i.closest(".opts") && !(d && !d.open);
     });
   }
   document.addEventListener("focusin", function (e) {
@@ -350,11 +350,19 @@
 (function () {
   "use strict";
   var PK = "qsc_keypad";
-  var coarse = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
+  function detectTouch() {
+    try { if (window.matchMedia && window.matchMedia("(pointer:coarse)").matches) return "pointer"; } catch (e) {}
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod|Android/i.test(ua)) return "device";
+    if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return "device";
+    return "";
+  }
+  var touchWhy = detectTouch();
+  var coarse = !!touchWhy;
   function mode() { try { return localStorage.getItem(PK) === "system" ? "system" : "app"; } catch (e) { return "app"; } }
   function enabled() { return coarse && mode() === "app"; }
   function eligible(t) {
-    return !!(t && t.matches && t.matches('main input[type="number"]') && !t.closest(".opts") && !t.readOnly && !t.disabled);
+    return !!(t && t.matches && t.matches('main input[type="number"]') && !t.closest(".opts") && !t.disabled && (!t.readOnly || t.dataset.pad === "1"));
   }
   var pad = null, cur = null, fresh = false;
 
@@ -444,7 +452,14 @@
   function arm() {
     document.querySelectorAll('main input[type="number"]').forEach(function (i) {
       if (i.closest(".opts")) return;
-      i.setAttribute("inputmode", enabled() ? "none" : "numeric");
+      if (enabled()) {
+        i.setAttribute("inputmode", "none");
+        i.setAttribute("readonly", "");
+        i.dataset.pad = "1";
+      } else {
+        i.setAttribute("inputmode", "numeric");
+        if (i.dataset.pad === "1") { i.removeAttribute("readonly"); delete i.dataset.pad; }
+      }
     });
   }
 
@@ -464,14 +479,27 @@
     if (cur && e.target.closest && e.target.closest(".step button")) markFresh(true);
   }, true);
   window.addEventListener("resize", sizeVar);
+  document.addEventListener("keydown", function (e) {
+    if (!cur || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
+    else if (e.key === "Backspace") { e.preventDefault(); press("back"); }
+  });
 
   var main = document.querySelector("main");
   if (main && window.MutationObserver) new MutationObserver(arm).observe(main, { childList: true, subtree: true });
   arm();
 
   // Setting: App keypad or Phone keyboard
+  function status() {
+    var el = document.getElementById("kpStat");
+    if (!el) return;
+    if (mode() === "system") el.textContent = "Using the phone keyboard.";
+    else if (enabled()) el.textContent = "App keypad is on (touch screen detected).";
+    else el.textContent = "Touch screen not detected here, so the phone keyboard is used.";
+  }
   function applySetting() {
     var m = mode();
+    status();
     document.querySelectorAll("#kpSeg button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-k") === m); });
     arm();
     if (!enabled()) hide();

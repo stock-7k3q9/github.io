@@ -145,3 +145,8 @@ Display options (the half-moon button) has a Saved item names list. You can sear
 ## Number pad
 
 On touch screens the number boxes use the app's own number pad instead of the phone keyboard, so the layout does not resize or jump while you type. The running total (or verdict) and the main button stay just above the pad. The plus and minus buttons sit under each box. Display options > Number entry switches back to the Phone keyboard. Desktop browsers and hardware keyboards always type normally.
+
+
+## Number pad on iPhone and Android
+
+The pad hides the phone keyboard in two ways at once (`inputmode="none"` and read-only boxes), so Safari, Chrome and the home-screen app behave the same on iPhone and Android. Display options > Number entry shows whether a touch screen was detected. If scripts look out of date after an update, close and reopen the app once.
