@@ -140,3 +140,8 @@ On phones the pallet numbers sit in one row (cases per layer, full layers, parti
 ## Managing saved item names
 
 Display options (the half-moon button) has a Saved item names list. You can search it, edit a name, delete one, or delete them all. The names are also included in Copy backup and brought back by Restore. To change a name while working, scan the item, edit the name in the field, then Save and next (Audit) or Add to tally (Count).
+
+
+## Number pad
+
+On touch screens the number boxes use the app's own number pad instead of the phone keyboard, so the layout does not resize or jump while you type. The running total (or verdict) and the main button stay just above the pad. The plus and minus buttons sit under each box. Display options > Number entry switches back to the Phone keyboard. Desktop browsers and hardware keyboards always type normally.

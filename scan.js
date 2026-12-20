@@ -343,3 +343,147 @@
     }
   });
 })();
+
+
+/* The app's own number pad. It replaces the phone keyboard for the number boxes, so the screen
+   never resizes or jumps when you type. Hardware keyboards and desktop browsers are untouched. */
+(function () {
+  "use strict";
+  var PK = "qsc_keypad";
+  var coarse = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
+  function mode() { try { return localStorage.getItem(PK) === "system" ? "system" : "app"; } catch (e) { return "app"; } }
+  function enabled() { return coarse && mode() === "app"; }
+  function eligible(t) {
+    return !!(t && t.matches && t.matches('main input[type="number"]') && !t.closest(".opts") && !t.readOnly && !t.disabled);
+  }
+  var pad = null, cur = null, fresh = false;
+
+  function fields() {
+    return Array.prototype.filter.call(document.querySelectorAll('main input[type="number"]'), function (i) {
+      var d = i.closest("details");
+      return eligible(i) && i.offsetParent !== null && !(d && !d.open);
+    });
+  }
+  function buzz() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+  function setVal(v) { cur.value = v; cur.dispatchEvent(new Event("input", { bubbles: true })); }
+  function markFresh(on) {
+    fresh = on;
+    if (cur) cur.classList.toggle("padfresh", on);
+  }
+
+  function build() {
+    pad = document.createElement("div");
+    pad.className = "pad";
+    pad.hidden = true;
+    pad.setAttribute("role", "group");
+    pad.setAttribute("aria-label", "Number pad");
+    var keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "next"], html = "";
+    keys.forEach(function (k) {
+      if (k === "back") html += '<button type="button" class="padk" data-k="back" aria-label="Delete"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg></button>';
+      else if (k === "next") html += '<button type="button" class="padk go" data-k="next">Next</button>';
+      else html += '<button type="button" class="padk" data-k="' + k + '">' + k + "</button>";
+    });
+    pad.innerHTML = '<div class="padkeys">' + html + "</div>";
+    document.body.appendChild(pad);
+    // Keep focus in the number box while keys are pressed.
+    pad.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    pad.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button");
+      if (!b || !cur) return;
+      press(b.getAttribute("data-k"));
+    });
+  }
+
+  function press(k) {
+    buzz();
+    if (k === "back") {
+      if (fresh) { setVal(""); markFresh(false); } else setVal(String(cur.value).slice(0, -1));
+    } else if (k === "next") {
+      advance();
+    } else {
+      var base = fresh ? "" : String(cur.value);
+      if (base.length >= 7) return;
+      setVal(base === "0" ? k : base + k);
+      markFresh(false);
+    }
+  }
+
+  function advance() {
+    var a = fields(), i = a.indexOf(cur);
+    if (i >= 0 && i < a.length - 1) a[i + 1].focus();
+    else { var c = cur; hide(); if (c) c.blur(); }
+  }
+
+  function sizeVar() {
+    if (pad && !pad.hidden) document.documentElement.style.setProperty("--padh", pad.offsetHeight + "px");
+  }
+
+  function show(t) {
+    if (!pad) build();
+    if (cur && cur !== t) cur.classList.remove("padfresh");
+    cur = t;
+    pad.hidden = false;
+    document.documentElement.classList.add("kp");
+    var a = fields(), last = a.indexOf(t) >= a.length - 1;
+    pad.querySelector('[data-k="next"]').textContent = last ? "Done" : "Next";
+    markFresh(true);
+    sizeVar();
+    setTimeout(function () {
+      try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+    }, 40);
+  }
+
+  function hide() {
+    if (!pad) return;
+    pad.hidden = true;
+    document.documentElement.classList.remove("kp");
+    if (cur) cur.classList.remove("padfresh");
+    cur = null; fresh = false;
+  }
+
+  function arm() {
+    document.querySelectorAll('main input[type="number"]').forEach(function (i) {
+      if (i.closest(".opts")) return;
+      i.setAttribute("inputmode", enabled() ? "none" : "numeric");
+    });
+  }
+
+  document.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (enabled() && eligible(t)) show(t);
+    else if (pad && !pad.contains(t)) hide();
+  });
+  document.addEventListener("focusout", function () {
+    setTimeout(function () { if (!eligible(document.activeElement)) hide(); }, 0);
+  });
+  // Plus and minus buttons must not close the pad, and the box is ready to be retyped afterwards.
+  document.addEventListener("mousedown", function (e) {
+    if (pad && !pad.hidden && e.target.closest && e.target.closest(".step button")) e.preventDefault();
+  });
+  document.addEventListener("click", function (e) {
+    if (cur && e.target.closest && e.target.closest(".step button")) markFresh(true);
+  }, true);
+  window.addEventListener("resize", sizeVar);
+
+  var main = document.querySelector("main");
+  if (main && window.MutationObserver) new MutationObserver(arm).observe(main, { childList: true, subtree: true });
+  arm();
+
+  // Setting: App keypad or Phone keyboard
+  function applySetting() {
+    var m = mode();
+    document.querySelectorAll("#kpSeg button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-k") === m); });
+    arm();
+    if (!enabled()) hide();
+  }
+  document.querySelectorAll("#kpSeg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      try { localStorage.setItem(PK, b.getAttribute("data-k")); } catch (e) {}
+      applySetting();
+    });
+  });
+  window.addEventListener("storage", function (e) { if (e.key === PK) applySetting(); });
+  applySetting();
+
+  window.StockPad = { active: function (t) { return enabled() && eligible(t); }, on: enabled };
+})();
