@@ -530,3 +530,26 @@
 
   window.StockPad = { active: function (t) { return enabled() && eligible(t); }, on: enabled };
 })();
+
+
+/* Spoken labels for the plus and minus buttons and number boxes. */
+(function () {
+  "use strict";
+  function label() {
+    document.querySelectorAll(".step").forEach(function (s) {
+      var btns = s.querySelectorAll("button");
+      if (btns.length < 2) return;
+      var f = s.closest(".field"), l = f && f.querySelector("label");
+      var name = (l ? l.textContent.trim() : "value").toLowerCase();
+      var pal = s.closest(".pal"), pt = pal && pal.querySelector(".pt");
+      var where = pt ? ", " + pt.textContent.trim().toLowerCase() : "";
+      btns[0].setAttribute("aria-label", "Decrease " + name + where);
+      btns[btns.length - 1].setAttribute("aria-label", "Increase " + name + where);
+      var inp = s.querySelector("input");
+      if (inp && !inp.id && !inp.getAttribute("aria-label")) inp.setAttribute("aria-label", name + where);
+    });
+  }
+  var main = document.querySelector("main");
+  if (main && window.MutationObserver) new MutationObserver(label).observe(main, { childList: true, subtree: true });
+  label();
+})();

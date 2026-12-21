@@ -106,7 +106,7 @@ Upload changed files to the repository (same names replace the old ones). When y
 
 ## Privacy
 
-`privacy.html` is the privacy policy page.
+`privacy.html` is the privacy policy page. Both apps link to it from the footer. Fill in your contact email in that file before publishing the app in a store.
 
 
 ## Workflow features
@@ -155,3 +155,8 @@ The pad hides the phone keyboard in two ways at once (`inputmode="none"` and rea
 ## Pallet locations (Audit Check)
 
 Each pallet block has a Location pill next to its name. Tap it to scan a location barcode, or choose Type it instead. The pallet header then reads, for example, "Pallet 1 [A12-03] 92 cases", so you can see how many were at each location. Locations are kept in the draft and written into the working and the saved item (for example "A12-03 92 + B04-01 50 = 142 cases"), so Copy all and Share include them. Tap a location again to change it, or use Clear to remove it.
+
+
+## Icon
+
+The icon is a flat pallet with three cases in the app's navy. Sources are in `icons/` (SVG). `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (padded for round and squircle masks) and `apple-touch-icon.png` are the files the app uses.
