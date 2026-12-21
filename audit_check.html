@@ -234,6 +234,10 @@ details.bk summary{color:var(--ink);margin-top:0}
 .inrow{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}
 .scanbtn{min-height:52px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--green)}
 .embed .sub{display:none}
+.pal .lc{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 11px;border-radius:17px;background:var(--sec);color:var(--muted);font-size:13px;font-weight:600;max-width:46%;flex:none;white-space:nowrap}
+.pal .lc svg{flex:none}
+.pal .lc span{overflow:hidden;text-overflow:ellipsis}
+.pal .lc.has{color:var(--ink);background:color-mix(in srgb,var(--green) 16%,var(--sec))}
 .pad{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:.5px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 28px rgba(0,0,0,.10)}
 .pad[hidden]{display:none}
 .padkeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px;margin:0 auto}
@@ -277,7 +281,7 @@ html[data-density="compact"] .card:has(#copy) .actions{margin-top:0}
 }
 </style>
 <script>try{document.documentElement.setAttribute("data-density",localStorage.getItem("qsc_density")==="roomy"?"roomy":"compact")}catch(e){document.documentElement.setAttribute("data-density","compact")}</script>
-<script src="scan.js?v=1.10.1" defer></script>
+<script src="scan.js?v=1.11.0" defer></script>
 </head>
 <body>
 <main>
@@ -321,6 +325,7 @@ html[data-density="compact"] .card:has(#copy) .actions{margin-top:0}
 <li>Tap Show the maths to check any number.</li>
 <li>Tap Save &amp; next to keep the result and move on.</li>
 <li>Items marked Count again can be recounted from Saved items. Saving the recount replaces the old result.</li>
+<li>Tap Location on a pallet to scan the location label, or type it. Each pallet shows its location and total, so you can see how many were where.</li>
 <li>Tap the scan icon next to Label to read a barcode. Type a name once and the app remembers it. Scanning an item you already saved tells you.</li>
 </ol>
 <p><strong>Chance it is just estimating error.</strong> You cannot see inside a pallet, so a small gap is often one layer holding a case more or less. High means the gap is small enough to be that. Low means it is probably a real difference.</p>
@@ -446,13 +451,17 @@ function buildPallets(){
   const h=document.createElement("div");h.className="ph";
   const t=document.createElement("div");t.className="pt";t.textContent="Pallet "+(i+1);
   const s=document.createElement("div");s.className="ps";subs[i]=s;
-  h.append(t,s);
+  const lc=document.createElement("button");lc.type="button";lc.className="lc"+(p.loc?" has":"");
+  lc.setAttribute("aria-label",p.loc?"Location for pallet "+(i+1)+": "+p.loc+". Tap to change":"Add a location for pallet "+(i+1));
+  lc.innerHTML=PIN;const ls=document.createElement("span");ls.textContent=p.loc||"Location";lc.appendChild(ls);
+  lc.onclick=()=>pickLoc(i);
+  h.append(t,lc,s);
   if(pallets.length>1){const r=document.createElement("button");r.className="rm";r.textContent="Remove";r.onclick=()=>{pallets.splice(i,1);buildPallets();render()};h.appendChild(r)}
   c.append(h,stepField("Cases per layer",p,"pl"),stepField("Full layers",p,"ly"),stepField("Partial layer",p,"pa"));
   box.appendChild(c);
  });
 }
-const newPallet=prev=>({pl:prev?prev.pl:"",ly:"",pa:"0"});
+const newPallet=prev=>({pl:prev?prev.pl:"",ly:"",pa:"0",loc:""});
 el("addp").onclick=()=>{pallets.push(newPallet(pallets[pallets.length-1]));buildPallets();render();
  const ins=document.querySelectorAll(".pal");const last=ins[ins.length-1];last.scrollIntoView({behavior:SB,block:"center"})};
 function clearFields(){replacing=null;scanCode="";labNote();hideRecount();["sys","lab"].forEach(id=>el(id).value="");el("ppc").value="1";el("ipp").value="1";pallets=[newPallet()];showFields();buildPallets();render()}
@@ -466,9 +475,9 @@ function render(){
  const pc=pallets.map((p,i)=>{
   const pl=p.pl===""?null:Number(p.pl),ly=p.ly===""?null:Number(p.ly),pa=p.pa===""?0:Number(p.pa);
   const ok=[pl,ly,pa].every(x=>x!==null&&Number.isFinite(x)&&x>=0);
-  if(subs[i])subs[i].textContent=ok?pl+" \u00d7 "+ly+(pa?" + "+pa:"")+" = "+fmt(pl*ly+pa)+" cases":"";
+  if(subs[i])subs[i].textContent=ok?fmt(pl*ly+pa)+" cases":"";
   if(!ok){allOk=false;return null}
-  sumCases+=pl*ly+pa;sumLayer+=pl*m;sumLy+=ly;return{pl,ly,pa,cases:pl*ly+pa};
+  sumCases+=pl*ly+pa;sumLayer+=pl*m;sumLy+=ly;return{pl,ly,pa,loc:String(p.loc||"").trim(),cases:pl*ly+pa};
  });
  const ok=allOk&&sys!==null&&Number.isFinite(sys)&&sys>=0&&ppc>=1&&ipp>=1;
  if(!ok){const d=document.createElement("div");d.className="empty";d.textContent="Enter the system number and your count to see the result.";box.appendChild(d);return}
@@ -482,7 +491,7 @@ function render(){
  const NAMES={match:"Matches",close:"Probably fine",deep:"Count again"};
  const ADV={match:"The count matches the system.",close:"Close enough to the system. No need to recount.",deep:"Too far off to be a guess. Recount, or check for a problem."};
  const chance=inWob?"High":v==="close"?"Medium":"Low";
- const line=pc.map((p,i)=>(np>1?"Pallet "+(i+1)+": ":"")+p.pl+" \u00d7 "+p.ly+(p.pa?" + "+p.pa:"")+" = "+fmt(p.cases)+" cases");
+ const line=pc.map((p,i)=>(np>1?"Pallet "+(i+1)+(p.loc?" ("+p.loc+")":"")+": ":(p.loc?p.loc+": ":""))+p.pl+" \u00d7 "+p.ly+(p.pa?" + "+p.pa:"")+" = "+fmt(p.cases)+" cases");
  const tot=(np>1?"Total: "+pc.map(p=>fmt(p.cases)).join(" + ")+" = "+fmt(sumCases)+" cases":"")+(m!==1?(np>1?"\n":"")+fmt(sumCases)+" cases \u00d7 "+m+" = "+fmt(est)+" "+U:"");
  const mt=[...line,tot,
   pct!==null?"("+fmt(est)+" \u2212 "+fmt(sys)+") \u00f7 "+fmt(sys)+" = "+spct(pct):"System is 0, so % is not defined",
@@ -510,7 +519,7 @@ function render(){
  box.appendChild(wrap);
  last="System "+fmt(sys)+" "+U+" \u00b7 Found "+fmt(est)+" "+U+" \u00b7 Difference "+(diff===0?"none":sgn(diff)+" ("+spct(pct)+")")+" \u00b7 "+VLB[v]+"\n"+mt.join("\n");
  el("copy").disabled=false;
- cur={sys,est,diff,pct,lo,v,u:U,np,ppc:Math.max(1,Number(el("ppc").value)||1),ipp:Math.max(1,Number(el("ipp").value)||1),math:(np>1?pc.map(p=>fmt(p.cases)).join(" + ")+" = "+fmt(sumCases)+" cases":line[0])+(m!==1?" \u00d7 "+m:"")};
+ cur={sys,est,diff,pct,lo,v,u:U,np,ppc:Math.max(1,Number(el("ppc").value)||1),ipp:Math.max(1,Number(el("ipp").value)||1),math:(np>1?pc.map(p=>(p.loc?p.loc+" ":"")+fmt(p.cases)).join(" + ")+" = "+fmt(sumCases)+" cases":line[0])+(m!==1?" \u00d7 "+m:"")};
  el("next").textContent="Save & next";
 }
 
@@ -564,7 +573,7 @@ el("hclear").onclick=()=>{
 el("hcopy").onclick=()=>copyText(histText(),el("hcopy"),"Copy all");
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.10.1";el("ver").textContent=VERSION;
+const VERSION="1.11.0";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});
@@ -603,12 +612,12 @@ function doShare(title,text){try{if(window.AndroidApp&&window.AndroidApp.share){
  document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".step button"))e.preventDefault()});
 })();
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type="number"]')&&!(window.StockPad&&StockPad.active(t)))setTimeout(()=>{try{t.select()}catch(_){}},0)});
-function getDraft(){try{return{sys:el("sys").value,lab:el("lab").value,ppc:el("ppc").value,ipp:el("ipp").value,pallets:pallets.map(p=>({pl:p.pl,ly:p.ly,pa:p.pa})),rep:replacing,code:scanCode}}catch(e){return null}}
+function getDraft(){try{return{sys:el("sys").value,lab:el("lab").value,ppc:el("ppc").value,ipp:el("ipp").value,pallets:pallets.map(p=>({pl:p.pl,ly:p.ly,pa:p.pa,loc:p.loc||""})),rep:replacing,code:scanCode}}catch(e){return null}}
 function restoreDraft(s){
  const d=s&&s.draft;if(!d||typeof d!=="object")return;
  const t=(v,def)=>v===undefined||v===null?def:String(v).slice(0,80);
  el("sys").value=t(d.sys,"");el("lab").value=t(d.lab,"");el("ppc").value=t(d.ppc,"1");el("ipp").value=t(d.ipp,"1");
- if(Array.isArray(d.pallets)&&d.pallets.length){pallets=d.pallets.slice(0,20).map(p=>({pl:t(p&&p.pl,""),ly:t(p&&p.ly,""),pa:t(p&&p.pa,"0")}))}
+ if(Array.isArray(d.pallets)&&d.pallets.length){pallets=d.pallets.slice(0,20).map(p=>({pl:t(p&&p.pl,""),ly:t(p&&p.ly,""),pa:t(p&&p.pa,"0"),loc:t(p&&p.loc,"").slice(0,24)}))}
  scanCode=String(d.code||"").slice(0,40);replacing=(d.rep&&hist.some(h=>h.id===d.rep))?d.rep:null;if(replacing)showRecount(hist.find(h=>h.id===replacing));
  showFields();buildPallets();render();labNote();
 }
@@ -630,6 +639,14 @@ function bkNote(){let t=0;try{t=+localStorage.getItem(BKK)||0}catch(e){}
 function stampBk(){try{localStorage.setItem(BKK,String(Date.now()))}catch(e){}bkNote()}
 const BKK="auc_bk";
 let replacing=null,hfilter="all",scanCode="";
+const PIN='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+async function pickLoc(i){
+ if(!window.StockScan||!pallets[i])return;
+ const r=await StockScan.open({title:"Scan the location label",manual:true,current:pallets[i].loc||"",placeholder:"Location, e.g. A12-03"});
+ if(!r||typeof r.code!=="string")return;
+ if(pallets[i])pallets[i].loc=r.code.slice(0,24);
+ save();buildPallets();render();
+}
 function showRecount(h){el("rcName").textContent=(h&&h.label)||"this item";el("rcBanner").hidden=false}
 function hideRecount(){const b=el("rcBanner");if(b)b.hidden=true}
 function startRecount(h){
@@ -650,7 +667,7 @@ function applyHandoff(){
  clearFields();
  scanCode=String(h.code||"").slice(0,40);el("lab").value=String(h.name||"").slice(0,80);
  el("ppc").value=String(Math.max(1,Number(h.ppc)||1));el("ipp").value=String(Math.max(1,Number(h.ipp)||1));
- pallets=[{pl:n(h.pl),ly:n(h.ly),pa:n(h.pa)}];
+ pallets=[{pl:n(h.pl),ly:n(h.ly),pa:n(h.pa),loc:""}];
  showFields();buildPallets();render();labNote();
  try{el("sys").focus()}catch(e){}
 }

@@ -62,6 +62,8 @@
     ".scn .bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 24px;background:linear-gradient(rgba(0,0,0,.65),transparent)}" +
     ".scn button{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.2);border:0;border-radius:14px;min-height:46px;padding:0 18px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
     ".scn button:active{opacity:.7}.scn button[hidden]{display:none}" +
+    ".scn .mi{display:flex;gap:8px;max-width:460px;margin:0 auto}.scn .mi[hidden]{display:none}" +
+    ".scn .mi input{flex:1;min-width:0;height:48px;border-radius:12px;border:0;padding:0 14px;font:inherit;font-size:17px;font-weight:600;text-transform:uppercase;color:#111;background:#fff}" +
     ".scn .frame{position:absolute;left:50%;top:42%;width:min(84vw,560px);aspect-ratio:2.4/1;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.95);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}" +
     ".scn .frame.off{display:none}" +
     ".scn .bot{position:absolute;left:0;right:0;bottom:0;padding:32px 20px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.75))}" +
@@ -105,7 +107,8 @@
   }
 
   // Resolves with {code, format}, or null if the person cancels or the camera cannot be used.
-  function open() {
+  function open(opts) {
+    opts = opts || {};
     addStyle();
     return new Promise(function (resolve) {
       var prevFocus = document.activeElement;
@@ -118,11 +121,13 @@
         '<video playsinline muted autoplay></video>' +
         '<div class="frame"></div>' +
         '<div class="bar"><button type="button" class="cx">Cancel</button><button type="button" class="tc" hidden>Light</button></div>' +
-        '<div class="bot"><p class="msg" role="status">Starting the camera\u2026</p><button type="button" class="mn">Type it instead</button></div>';
+        '<div class="bot"><p class="msg" role="status">Starting the camera\u2026</p><button type="button" class="mn">Type it instead</button>' +
+        '<div class="mi" hidden><input type="text" class="mt" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="24" aria-label="Type it here"><button type="button" class="mok">Use</button><button type="button" class="mcl" hidden>Clear</button></div></div>';
       document.body.appendChild(ov);
       var video = ov.querySelector("video"), frame = ov.querySelector(".frame"),
           msg = ov.querySelector(".msg"), cx = ov.querySelector(".cx"),
-          tc = ov.querySelector(".tc"), mn = ov.querySelector(".mn");
+          tc = ov.querySelector(".tc"), mn = ov.querySelector(".mn"),
+          mi = ov.querySelector(".mi"), mt = ov.querySelector(".mt"), mok = ov.querySelector(".mok"), mcl = ov.querySelector(".mcl");
       var done = false, timer = 0, torchOn = false;
 
       function cleanup() {
@@ -141,16 +146,26 @@
         cleanup();
         resolve(val);
       }
+      function showManual() {
+        mi.hidden = false; mn.hidden = true;
+        mt.placeholder = opts.placeholder || "Type it here";
+        mt.value = opts.current || "";
+        mcl.hidden = !opts.current;
+        setTimeout(function () { try { mt.focus(); mt.select(); } catch (e) {} }, 50);
+      }
+      mok.onclick = function () { var v = mt.value.trim().toUpperCase(); if (v) finish({ code: v, typed: true }); };
+      mcl.onclick = function () { finish({ code: "", cleared: true }); };
+      mt.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); mok.click(); } });
       function fail(text) {
         frame.className = "frame off";
         msg.textContent = text;
-        mn.textContent = "Close";
         tc.hidden = true;
+        if (opts.manual) showManual(); else mn.textContent = "Close";
       }
       function onKey(e) { if (e.key === "Escape") finish(null); }
       document.addEventListener("keydown", onKey);
       cx.onclick = function () { finish(null); };
-      mn.onclick = function () { finish(null); };
+      mn.onclick = function () { if (opts.manual) showManual(); else finish(null); };
       try { cx.focus(); } catch (e) {}
 
       if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
@@ -174,7 +189,7 @@
           video.srcObject = stream;
           return Promise.resolve(video.play()).catch(function () {}).then(function () {
             if (done) return;
-            msg.textContent = "Point the camera at the barcode";
+            msg.textContent = opts.title || "Point the camera at the barcode";
             try {
               var tr = stream.getVideoTracks()[0];
               var caps = tr && tr.getCapabilities ? tr.getCapabilities() : {};

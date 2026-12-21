@@ -298,7 +298,7 @@ html[data-density="compact"] body.split .card:has(#copy) .actions{margin-top:0}
 }
 </style>
 <script>try{document.documentElement.setAttribute("data-density",localStorage.getItem("qsc_density")==="roomy"?"roomy":"compact")}catch(e){document.documentElement.setAttribute("data-density","compact")}</script>
-<script src="scan.js?v=1.10.1" defer></script>
+<script src="scan.js?v=1.11.0" defer></script>
 </head>
 <body>
 <div class="wrap" id="wrap">
@@ -533,7 +533,7 @@ el("clearAll").addEventListener("click",()=>{
 el("reset").addEventListener("click",()=>{F.forEach(f=>el(f).value=DEF[f]);el("product").value="";update();el("perLayer").focus()});
 
 const SB=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-const VERSION="1.10.1";el("ver").textContent=VERSION;
+const VERSION="1.11.0";el("ver").textContent=VERSION;
 const canShare=typeof navigator.share==="function"||!!(window.AndroidApp&&window.AndroidApp.share);
 el("hbtn").onclick=()=>{const o=el("help").classList.toggle("open");el("hbtn").setAttribute("aria-expanded",o)};
 document.querySelectorAll(".step button").forEach(b=>{const f=b.closest(".field"),l=f&&f.querySelector("label");if(l)b.setAttribute("aria-label",(Number(b.dataset.d)<0?"Decrease ":"Increase ")+l.textContent.toLowerCase())});

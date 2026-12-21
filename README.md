@@ -150,3 +150,8 @@ On touch screens the number boxes use the app's own number pad instead of the ph
 ## Number pad on iPhone and Android
 
 The pad hides the phone keyboard in two ways at once (`inputmode="none"` and read-only boxes), so Safari, Chrome and the home-screen app behave the same on iPhone and Android. Display options > Number entry shows whether a touch screen was detected. If scripts look out of date after an update, close and reopen the app once.
+
+
+## Pallet locations (Audit Check)
+
+Each pallet block has a Location pill next to its name. Tap it to scan a location barcode, or choose Type it instead. The pallet header then reads, for example, "Pallet 1 [A12-03] 92 cases", so you can see how many were at each location. Locations are kept in the draft and written into the working and the saved item (for example "A12-03 92 + B04-01 50 = 142 cases"), so Copy all and Share include them. Tap a location again to change it, or use Clear to remove it.
