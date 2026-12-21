@@ -106,7 +106,7 @@ Upload changed files to the repository (same names replace the old ones). When y
 
 ## Privacy
 
-`privacy.html` is the privacy policy page. Both apps link to it from the footer. Fill in your contact email in that file before publishing the app in a store.
+`privacy.html` is the privacy policy page.
 
 
 ## Workflow features
