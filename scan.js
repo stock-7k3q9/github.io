@@ -553,3 +553,153 @@
   if (main && window.MutationObserver) new MutationObserver(label).observe(main, { childList: true, subtree: true });
   label();
 })();
+
+
+/* Save confirmation, quick tour for new users, and a "What's new" note after an update. */
+(function () {
+  "use strict";
+  var NOTES = {
+    "1.14.0": [
+      "Sharper outlines on the number boxes, easier to see in bright light",
+      "A quick tour for new users (open Help, then Show the quick tour)",
+      "A short checkmark confirms each save",
+      "A one-page cheat sheet with a QR code (open Help, then Print the cheat sheet)"
+    ]
+  };
+  var TIPS = {
+    count: [
+      ["Enter the pallet", "Type the cases per layer, the full layers and any partial layer. Tap a box for the number pad, or use + and \u2212."],
+      ["Read the total", "The bar at the bottom shows the count as you go. Tap Add to tally to keep it."],
+      ["Scan and compare", "Tap the scan icon to read a barcode. Compare to system sends the pallet to Audit Check."]
+    ],
+    audit: [
+      ["Enter what the system says", "Pick Cases, Packs or Items, then type the system number."],
+      ["Count each pallet", "Enter its layers. Tap + Add another pallet for more, and Location to say where each one is."],
+      ["Check the verdict", "The bar shows Matches, Probably fine or Count again. Save & next keeps it. Recount is in Saved items."]
+    ]
+  };
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  var isEmbed = embedded || document.documentElement.classList.contains("embed");
+  var page = document.getElementById("add") ? "count" : (document.getElementById("next") ? "audit" : "");
+  var VER = (typeof VERSION !== "undefined") ? VERSION : "";
+
+  var css = ".flash{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;background:rgba(22,26,32,.96);color:#fff;border-radius:999px;padding:11px 18px 11px 14px;font:600 15px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:qscFlash 1.15s ease forwards;pointer-events:none}" +
+    ".flash svg{color:#5FD68F;flex:none}" +
+    "@keyframes qscFlash{0%{opacity:0;transform:translateX(-50%) translateY(8px) scale(.96)}15%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-4px)}}" +
+    "@media(prefers-reduced-motion:reduce){.flash{animation:none}}" +
+    "html.kp .flash{bottom:calc(var(--padh,300px) + 110px)}body.split .flash{left:25%}" +
+    ".tour{position:fixed;top:0;right:0;bottom:0;left:0;z-index:900;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px}" +
+    ".tour-card{width:100%;max-width:480px;background:var(--card);color:var(--ink);border-radius:22px;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 12px 40px rgba(0,0,0,.35)}" +
+    ".tour-card h2{margin:0 0 14px;font-size:20px}" +
+    ".tour-card ol{list-style:none;margin:0 0 16px;padding:0;counter-reset:t}" +
+    ".tour-card li{counter-increment:t;position:relative;padding:0 0 14px 38px}" +
+    ".tour-card li::before{content:counter(t);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--green);color:var(--on);font-weight:700;font-size:14px;text-align:center;line-height:26px}" +
+    ".tour-card li b{display:block;font-size:16px}.tour-card li span{color:var(--muted);font-size:14px;line-height:1.4}" +
+    ".tour-card .tour-go{width:100%}" +
+    ".news{background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 12px;box-shadow:var(--shadow);border-left:4px solid var(--green)}" +
+    ".news h3{margin:0 0 6px;font-size:15px}.news ul{margin:0 0 10px;padding-left:18px;font-size:14px;color:var(--muted)}" +
+    ".news button{min-height:40px;padding:0 16px;font-size:14px}";
+  var styled = false;
+  function inject() {
+    if (styled) return;
+    var s = document.createElement("style");
+    s.textContent = css;
+    document.head.appendChild(s);
+    styled = true;
+  }
+
+  // ---- save confirmation ----
+  var flashTimer = 0;
+  function flash(text) {
+    inject();
+    var old = document.querySelector(".flash");
+    if (old) old.remove();
+    var f = document.createElement("div");
+    f.className = "flash";
+    f.setAttribute("role", "status");
+    f.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    f.appendChild(document.createTextNode(text || "Saved"));
+    document.body.appendChild(f);
+    try { if (navigator.vibrate) navigator.vibrate([12, 40, 12]); } catch (e) {}
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { f.remove(); }, 1200);
+  }
+  if (window.StockScan) window.StockScan.flash = flash;
+
+  // ---- data checks (so existing users are not shown the first-run tour) ----
+  function parse(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function hasPageData() {
+    if (page === "count") { var q = parse("qsc3"); return !!(q && q.log && q.log.length); }
+    if (page === "audit") { var a = parse("auc1"); return !!(a && a.hist && a.hist.length); }
+    return false;
+  }
+  function hasAnyData() {
+    var q = parse("qsc3"), a = parse("auc1"), n = parse("qsc_items");
+    return !!((q && q.log && q.log.length) || (a && a.hist && a.hist.length) || (n && Object.keys(n).length));
+  }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  // ---- quick tour ----
+  function tour() {
+    if (!page || document.querySelector(".tour")) return;
+    inject();
+    var prev = document.activeElement;
+    var ov = document.createElement("div");
+    ov.className = "tour";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-labelledby", "tourT");
+    var items = TIPS[page].map(function (t) { return "<li><b>" + t[0] + "</b><span>" + t[1] + "</span></li>"; }).join("");
+    ov.innerHTML = '<div class="tour-card"><h2 id="tourT">Quick tour</h2><ol>' + items + '</ol><button type="button" class="primary tour-go">Got it</button></div>';
+    document.body.appendChild(ov);
+    var go = ov.querySelector(".tour-go");
+    function close() {
+      set("qsc_tour_" + page, "1");
+      document.removeEventListener("keydown", onKey);
+      ov.remove();
+      try { if (prev && prev.focus) prev.focus(); } catch (e) {}
+    }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", onKey);
+    go.onclick = close;
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    try { go.focus(); } catch (e) {}
+  }
+  var tb = document.getElementById("tourBtn");
+  if (tb) tb.addEventListener("click", function () {
+    var h = document.getElementById("help");
+    if (h) h.classList.remove("open");
+    var hb = document.getElementById("hbtn");
+    if (hb) hb.setAttribute("aria-expanded", "false");
+    tour();
+  });
+
+  // ---- what's new ----
+  function news() {
+    var main = document.querySelector("main");
+    var notes = NOTES[VER];
+    if (!main || !notes) return;
+    inject();
+    var d = document.createElement("div");
+    d.className = "news";
+    d.setAttribute("role", "status");
+    d.innerHTML = "<h3>What\u2019s new in version " + VER + "</h3><ul>" + notes.map(function (n) { return "<li>" + n + "</li>"; }).join("") + '</ul><button type="button" class="primary">Got it</button>';
+    d.querySelector("button").onclick = function () { d.remove(); };
+    main.insertBefore(d, main.firstChild);
+  }
+
+  function start() {
+    if (isEmbed || !page || !VER) return;
+    var last = get("qsc_ver");
+    var firstVisit = !last && !hasAnyData();
+    if (last !== VER) set("qsc_ver", VER);
+    if (get("qsc_tour_" + page) !== "1") {
+      if (hasPageData()) set("qsc_tour_" + page, "1");
+      else { setTimeout(tour, 450); return; }
+    }
+    if (last !== VER && !firstVisit) news();
+  }
+  start();
+})();

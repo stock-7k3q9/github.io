@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Count cheat sheet</title>
+<style>
+:root{--navy:#2C5896;--ink:#161B22;--muted:#575F6B;--line:#C9D0DA}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF1F5;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.bar{max-width:8.5in;margin:14px auto 0;padding:0 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.bar span{color:var(--muted);font-size:13px}
+.bar button{font:inherit;font-weight:600;border:0;border-radius:12px;background:var(--navy);color:#fff;padding:11px 18px;min-height:44px;cursor:pointer}
+.sheet{width:8.5in;max-width:100%;margin:12px auto 24px;background:#fff;padding:.5in;box-shadow:0 1px 8px rgba(0,0,0,.12)}
+header{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--navy);padding-bottom:12px;margin-bottom:16px}
+header svg{width:54px;height:54px;flex:none}
+h1{font-size:25px;margin:0;line-height:1.1;letter-spacing:-.01em}
+header p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:26px}
+h2{font-size:15px;margin:0 0 6px;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+ol{margin:0 0 16px;padding:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding:0 0 7px 30px}
+ol li::before{content:counter(s);position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700;text-align:center;line-height:21px}
+.qr{border:2px solid var(--navy);border-radius:14px;padding:14px;text-align:center;margin-bottom:16px}
+.qr #code svg{width:1.9in;height:1.9in;display:block;margin:0 auto}
+.qr b{display:block;margin-top:8px;font-size:15px}
+.qr small{display:block;color:var(--muted);word-break:break-all;margin-top:3px;font-size:11px}
+.box{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:12px}
+.box h2{margin-bottom:4px}
+.box p,.box ul{margin:0;font-size:13px}
+.box ul{padding-left:17px}
+.verd{display:grid;gap:5px;font-size:13px}
+.verd span{display:inline-block;min-width:9.5em;font-weight:700}
+.g{color:#196B42}.a{color:#885207}.r{color:#AA2418}
+footer{margin-top:6px;color:var(--muted);font-size:12px}
+@page{size:letter;margin:0}
+@media print{
+  body{background:#fff}.bar{display:none}
+  .sheet{width:auto;margin:0;padding:.5in;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="bar"><span>One page, ready to print or save as PDF.</span><button type="button" id="pr">Print</button></div>
+<main class="sheet">
+<header>
+<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="104" fill="#2C5896"/><g transform="translate(256 256) scale(.68) translate(-256 -256)"><rect x="184" y="112" width="144" height="104" rx="12" fill="#D9E4F4"/><rect x="100" y="228" width="144" height="104" rx="12" fill="#fff"/><rect x="268" y="228" width="144" height="104" rx="12" fill="#fff"/><rect x="92" y="346" width="328" height="26" rx="7" fill="#fff"/><rect x="108" y="376" width="64" height="22" rx="5" fill="#fff"/><rect x="224" y="376" width="64" height="22" rx="5" fill="#fff"/><rect x="340" y="376" width="64" height="22" rx="5" fill="#fff"/></g><g fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M84,160V96Q84,84 96,84H160"/><path d="M352,84H416Q428,84 428,96V160"/><path d="M428,352V416Q428,428 416,428H352"/><path d="M160,428H96Q84,428 84,416V352"/></g></svg>
+<div><h1>Stock Count</h1><p>Count pallets. Check the system.</p></div>
+</header>
+<div class="cols">
+<div>
+<h2>Count a pallet</h2>
+<ol>
+<li>Tap the scan icon to read the barcode, or type a product name (optional).</li>
+<li>Enter <b>Cases per layer</b>, <b>Full layers</b> and the <b>Partial layer</b>. Tap a box for the number pad, or use + and −.</li>
+<li>Read the total in the bar at the bottom. Tap <b>Add to tally</b> to keep it.</li>
+<li>Tap <b>Compare to system</b> to send the pallet to Audit.</li>
+</ol>
+<h2>Audit an item</h2>
+<ol>
+<li>Type what the <b>system says</b>. Pick Cases, Packs or Items.</li>
+<li>Scan or type the item. Enter each pallet. Tap <b>+ Add another pallet</b> for more.</li>
+<li>Tap <b>Location</b> on a pallet to scan or type where it is.</li>
+<li>The bar shows the verdict. Tap <b>Save &amp; next</b> to keep it.</li>
+<li>To redo an item, open it in <b>Saved items</b> and tap <b>Recount</b>.</li>
+</ol>
+<div class="box verd"><div><span class="g">Matches</span> counts agree.</div><div><span class="a">Probably fine</span> within normal estimating error.</div><div><span class="r">Count again</span> too far off to be a guess.</div></div>
+</div>
+<div>
+<div class="qr"><div id="code" aria-label="QR code that opens the app"></div><b>Scan to open the app</b><small id="url"></small></div>
+<div class="box"><h2>Add to home screen</h2><p><b>iPhone:</b> Share, then Add to Home Screen.<br><b>Android:</b> menu (⋮), then Install app.</p></div>
+<div class="box"><h2>Good to know</h2><ul>
+<li>Counts are estimates. Check unusual or mixed stacking.</li>
+<li>Your data stays on your phone. Use <b>Copy backup</b> now and then.</li>
+<li>The half-moon button changes theme (including OLED), layout and number entry.</li>
+<li>Scanned item names are remembered. Edit them in the same menu.</li>
+</ul></div>
+</div>
+</div>
+<footer>Quick Stock Count. Estimates only.</footer>
+</main>
+<script src="qr.js"></script>
+<script>
+(function(){
+  var url = new URL("./", location.href).href;
+  document.getElementById("url").textContent = url.replace(/^file:\/\//, "");
+  try {
+    var qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    document.getElementById("code").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  } catch (e) {
+    document.getElementById("code").textContent = "Open: " + url;
+  }
+  document.getElementById("pr").onclick = function () { window.print(); };
+})();
+</script>
+</body>
+</html>

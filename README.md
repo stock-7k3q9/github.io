@@ -159,4 +159,23 @@ Each pallet block has a Location pill next to its name. Tap it to scan a locatio
 
 ## Icon
 
-The icon is a flat pallet with three cases in the app's navy. Sources are in `icons/` (SVG). `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (padded for round and squircle masks) and `apple-touch-icon.png` are the files the app uses.
+The icon is a flat pallet with three cases inside a scan frame, in the app's navy. Sources are in `icons/` (SVG). `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (padded for round and squircle masks) and `apple-touch-icon.png` are the files the app uses.
+
+
+## OLED theme
+
+Display options > Appearance has an OLED choice. It uses a true black background (black pixels are switched off on OLED screens, which saves battery) with near-black cards and thin outlines so they stay readable. The status and navigation bars in the Android app also turn black.
+
+
+## One look for both tools
+
+Theme and colour are now shared by Count and Audit Check, so you choose them once.
+
+
+## Borders, tour, what's new, save confirmation, cheat sheet
+
+- Number boxes and other field outlines now meet the 3:1 contrast guideline in every theme and colour.
+- A three-step quick tour appears once for new users on each tool. It does not appear if the device already has saved data. Help has a Show the quick tour button.
+- After an update, a short What's new note appears once. Edit the `NOTES` object at the bottom of `scan.js` for each release.
+- A short checkmark confirms Add to tally and Save and next.
+- `cheatsheet.html` is a one-page printout. It makes its own QR code that points to wherever the app is hosted, so open it from your published site and print it (Help has a link). `qr.js` is the QR library (MIT).

@@ -5,3 +5,7 @@ Used for reading barcodes (file: zxing.min.js).
 Copyright (c) ZXing authors. Licensed under the Apache License, Version 2.0.
 https://github.com/zxing-js/library
 https://www.apache.org/licenses/LICENSE-2.0
+
+qrcode-generator 2.0.4 by Kazuhiko Arase, MIT license (file: qr.js)
+Used by cheatsheet.html to draw the QR code. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+https://github.com/kazuhikoarase/qrcode-generator
